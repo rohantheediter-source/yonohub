@@ -1,6 +1,16 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Search, X, Download, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  Search,
+  X,
+  ArrowRight,
+  Star,
+  ShieldCheck,
+  WifiOff,
+  Layers,
+  Award,
+} from 'lucide-react';
 import type { Game } from '../types/game';
+import { GameImage } from './GameImage';
 
 interface HeroProps {
   searchQuery: string;
@@ -8,20 +18,13 @@ interface HeroProps {
   onClearSearch: () => void;
   games: Game[];
   onSelectGame: (game: Game) => void;
-  onQuickDownload: (game: Game) => void;
-  totalGamesCount?: number;
+  onScrollToGames: () => void;
+  totalGamesCount: number;
+  offlineGamesCount: number;
+  searchInputRef?: React.RefObject<HTMLInputElement | null>;
 }
 
-const HERO_BANNERS = [
-  {
-    src: '/yono-hub-banner.jpg',
-    alt: 'Yono Hub - Explore, Play, Grow',
-  },
-  {
-    src: '/yono-app-hub-banner.jpg',
-    alt: 'Yono App Hub - Explore, Play, Grow',
-  },
-];
+const POPULAR_SEARCHES = ['Arcade', 'Ludo', 'Solitaire', 'Puzzle', 'Offline'];
 
 export const Hero: React.FC<HeroProps> = ({
   searchQuery,
@@ -29,63 +32,38 @@ export const Hero: React.FC<HeroProps> = ({
   onClearSearch,
   games,
   onSelectGame,
-  onQuickDownload,
+  onScrollToGames,
+  totalGamesCount,
+  offlineGamesCount,
+  searchInputRef,
 }) => {
   const [isFocused, setIsFocused] = useState(false);
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const internalRef = useRef<HTMLInputElement>(null);
+  const inputRef = searchInputRef ?? internalRef;
   const containerRef = useRef<HTMLDivElement>(null);
-  const touchStartX = useRef(0);
-  const touchEndX = useRef(0);
 
-  // Auto-play sliding banner carousel every 4.5 seconds
-  useEffect(() => {
-    if (isHovered) return;
-    const interval = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % HERO_BANNERS.length);
-    }, 4500);
-    return () => clearInterval(interval);
-  }, [isHovered]);
+  const avgRating =
+    games.length > 0
+      ? (games.reduce((sum, g) => sum + g.rating, 0) / games.length).toFixed(1)
+      : '0.0';
 
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % HERO_BANNERS.length);
-  };
+  const topPick = games.find((g) => g.isEditorsChoice && g.rating >= 4.8) ?? games[0];
 
-  const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + HERO_BANNERS.length) % HERO_BANNERS.length);
-  };
+  const suggestions =
+    searchQuery.trim().length > 0
+      ? games
+          .filter((g) => {
+            const q = searchQuery.trim().toLowerCase();
+            return (
+              g.title.toLowerCase().includes(q) ||
+              g.category.toLowerCase().includes(q) ||
+              g.developer.toLowerCase().includes(q) ||
+              g.tags.some((t) => t.toLowerCase().includes(q))
+            );
+          })
+          .slice(0, 5)
+      : [];
 
-  const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    touchEndX.current = e.touches[0].clientX;
-  };
-
-  const handleTouchEnd = () => {
-    if (!touchStartX.current || !touchEndX.current) return;
-    const diff = touchStartX.current - touchEndX.current;
-    if (diff > 50) {
-      nextSlide();
-    } else if (diff < -50) {
-      prevSlide();
-    }
-    touchStartX.current = 0;
-    touchEndX.current = 0;
-  };
-
-  // Filter suggestions based on query
-  const suggestions = searchQuery.trim().length > 0
-    ? games.filter((g) =>
-        g.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        g.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        g.developer.toLowerCase().includes(searchQuery.toLowerCase())
-      ).slice(0, 5)
-    : [];
-
-  // Close suggestions if clicked outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
@@ -96,206 +74,223 @@ export const Hero: React.FC<HeroProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Keyboard shortcut '/' or 'Ctrl+K' to focus search
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.key === '/' || (e.ctrlKey && e.key === 'k')) && document.activeElement !== inputRef.current) {
+      const target = e.target as HTMLElement | null;
+      const isTypingField =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.tagName === 'SELECT';
+
+      if (
+        (e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) &&
+        !isTypingField
+      ) {
         e.preventDefault();
         inputRef.current?.focus();
+      } else if (e.key === 'Escape' && document.activeElement === inputRef.current) {
+        if (searchQuery) onClearSearch();
+        setIsFocused(false);
+        inputRef.current?.blur();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [inputRef, searchQuery, onClearSearch]);
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[var(--bg-secondary)] via-[var(--bg-main)] to-[var(--bg-main)] border-b border-[var(--border-color)] py-8 sm:py-12 px-4 sm:px-6 lg:px-8 transition-colors">
-      {/* Subtle gaming background elements */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        {/* Soft atmospheric glowing orbs */}
-        <div className="absolute -top-16 -left-12 w-96 h-96 bg-gradient-to-tr from-teal-500/20 via-emerald-400/15 to-transparent blur-3xl rounded-full animate-float-slow" />
-        <div className="absolute -top-20 -right-12 w-96 h-96 bg-gradient-to-bl from-purple-500/20 via-indigo-400/15 to-transparent blur-3xl rounded-full animate-pulse-glow" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[250px] bg-gradient-to-r from-teal-500/10 via-cyan-400/10 to-purple-500/10 blur-3xl opacity-70" />
-        {/* Subtle geometric dot grid pattern */}
-        <div
-          className="absolute inset-0 opacity-[0.05]"
-          style={{
-            backgroundImage: `radial-gradient(circle, var(--accent-primary) 1.2px, transparent 1.2px)`,
-            backgroundSize: '24px 24px',
-          }}
-        />
-      </div>
+    <section className="relative w-full overflow-hidden bg-gradient-to-br from-[#0F2A4E] via-[#173B6C] to-[#0D9488] text-white border-b border-[#0F2A4E]/20">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 hero-mesh" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-24 right-1/4 w-96 h-64 rounded-full bg-[#0D9488]/25 blur-3xl"
+      />
 
-      <div className="relative max-w-4xl mx-auto text-center">
-        {/* Sliding Hero Banner Carousel */}
-        <div
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
-          className="relative max-w-2xl sm:max-w-3xl mx-auto mb-6 sm:mb-8 rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] aspect-[1024/384] group select-none transition-all duration-300 hover:shadow-teal-500/10"
-        >
-          {/* Slides Track with Horizontal Slide Animation */}
-          <div
-            className="flex transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] w-full h-full"
-            style={{ transform: `translateX(-${currentSlide * 100}%)` }}
-          >
-            {HERO_BANNERS.map((banner, idx) => (
-              <div key={banner.src} className="w-full h-full flex-shrink-0 aspect-[1024/384]">
-                <img
-                  src={banner.src}
-                  alt={banner.alt}
-                  className="w-full h-full object-cover block mx-auto"
-                  loading={idx === 0 ? 'eager' : 'lazy'}
-                  fetchPriority={idx === 0 ? 'high' : 'auto'}
-                  width="1024"
-                  height="384"
-                />
-              </div>
-            ))}
-          </div>
-
-          {/* Left Navigation Chevron Button */}
-          <button
-            type="button"
-            onClick={prevSlide}
-            aria-label="Previous Banner"
-            className="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/45 hover:bg-black/75 text-white backdrop-blur-md border border-white/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200 cursor-pointer shadow-lg active:scale-95"
-          >
-            <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-          </button>
-
-          {/* Right Navigation Chevron Button */}
-          <button
-            type="button"
-            onClick={nextSlide}
-            aria-label="Next Banner"
-            className="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/45 hover:bg-black/75 text-white backdrop-blur-md border border-white/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200 cursor-pointer shadow-lg active:scale-95"
-          >
-            <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
-          </button>
-
-          {/* Slide Indicator Dots */}
-          <div className="absolute bottom-2.5 sm:bottom-3.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/15">
-            {HERO_BANNERS.map((_, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => setCurrentSlide(idx)}
-                aria-label={`Go to slide ${idx + 1}`}
-                className={`transition-all duration-300 rounded-full cursor-pointer ${
-                  currentSlide === idx
-                    ? 'w-6 h-1.5 bg-gradient-to-r from-teal-400 to-emerald-400'
-                    : 'w-1.5 h-1.5 bg-white/50 hover:bg-white/80'
-                }`}
-              />
-            ))}
-          </div>
-        </div>
-
-        <h1 className="sr-only">Yono Hub &amp; Yono App Hub - Explore, Play, Grow. Download Verified Mobile Games &amp; Rummy APKs.</h1>
-
-        {/* Modern Search Bar */}
-        <div ref={containerRef} className="relative max-w-2xl mx-auto text-left">
-          <div
-            className={`flex items-center w-full rounded-2xl bg-[var(--bg-input)] border transition-all duration-300 px-4 py-3 sm:py-3.5 shadow-sm ${
-              isFocused
-                ? 'border-teal-500 ring-4 ring-teal-500/15 shadow-xl shadow-teal-500/10 scale-[1.01]'
-                : 'border-[var(--border-color)] hover:border-teal-400/50 hover:shadow-md'
-            }`}
-          >
-            <Search className={`w-5 h-5 mr-3 transition-colors ${isFocused ? 'text-[var(--accent-primary)]' : 'text-[var(--text-secondary)]'}`} />
-            
-            <input
-              ref={inputRef}
-              type="text"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              onFocus={() => setIsFocused(true)}
-              placeholder="Search games by name, category, or developer..."
-              className="w-full bg-transparent text-sm sm:text-base text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none"
-            />
-
-            {searchQuery && (
-              <button
-                onClick={onClearSearch}
-                aria-label="Clear search query"
-                className="p-1 rounded-md text-[var(--text-secondary)] hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)] mr-1.5 transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-
-            <div className="hidden sm:flex items-center pl-2 border-l border-[var(--border-color)] text-xs text-[var(--text-secondary)]">
-              <span className="bg-[var(--bg-subtle)] px-1.5 py-0.5 rounded border border-[var(--border-color)] text-[10px]">ESC</span>
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-11 sm:py-14 lg:py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Left Column: Editorial Heading + Search Bar */}
+          <div className="lg:col-span-7 space-y-5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/12 border border-white/20 text-[11px] font-bold uppercase tracking-[0.08em] text-[#E6F6F4]">
+              <span className="w-2 h-2 rounded-full bg-[#F59E0B]" />
+              <span>Curated Non-Gambling Game Directory</span>
             </div>
-          </div>
 
-          {/* Search suggestions dropdown */}
-          {isFocused && searchQuery.trim().length > 0 && (
-            <div className="absolute top-full left-0 right-0 mt-2 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)] shadow-xl z-30 overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150">
-              <div className="px-3 py-2 text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider bg-[var(--bg-subtle)] border-b border-[var(--border-color)]">
-                Matching Games ({suggestions.length})
+            <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-extrabold tracking-tight leading-[1.1] text-white">
+              Discover dependable, casual mobile games in one calm place
+            </h1>
+
+            <p className="text-sm sm:text-base text-[#D7E4F3] max-w-xl leading-relaxed">
+              Browse reviewed arcade, card, board, and puzzle listings with transparent details,
+              fast filtering, and local bookmarks—completely free of betting and wagering links.
+            </p>
+
+            {/* Elevated Search Bar */}
+            <div ref={containerRef} className="relative max-w-xl pt-1">
+              <div
+                className={`flex items-center w-full rounded-xl bg-white p-1.5 pl-4 shadow-xl shadow-[#0F2A4E]/25 transition-all ${
+                  isFocused ? 'ring-3 ring-[#F59E0B]/70' : 'ring-1 ring-white/20'
+                }`}
+              >
+                <Search className="w-4 h-4 sm:w-5 sm:h-5 mr-3 text-[#173B6C] flex-shrink-0" />
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => onSearchChange(e.target.value)}
+                  onFocus={() => setIsFocused(true)}
+                  placeholder="Search by title, genre, developer, or tag..."
+                  aria-label="Search games"
+                  className="w-full bg-transparent text-sm sm:text-[15px] text-[#182438] placeholder-[#64748B] focus:outline-none py-2"
+                />
+
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={onClearSearch}
+                    aria-label="Clear search query"
+                    className="p-1.5 rounded-lg text-[#64748B] hover:text-[#182438] hover:bg-[#F4F6FA] transition-colors cursor-pointer mr-1"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsFocused(false);
+                    onScrollToGames();
+                  }}
+                  className="flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg btn-navy text-xs sm:text-sm font-semibold cursor-pointer"
+                >
+                  <span>Search</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
               </div>
 
-              {suggestions.length > 0 ? (
-                <div className="divide-y divide-[var(--border-color)]">
-                  {suggestions.map((game) => (
-                    <div
-                      key={game.id}
-                      className="flex items-center justify-between p-2.5 hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer group"
-                      onClick={() => {
-                        onSelectGame(game);
-                        setIsFocused(false);
-                      }}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <img
-                          src={game.icon}
-                          alt={game.title}
-                          className="w-9 h-9 rounded-lg object-cover bg-[var(--bg-subtle)] border border-[var(--border-color)] shadow-sm"
-                          onError={(e) => {
-                            (e.target as HTMLElement).style.display = 'none';
-                          }}
-                        />
-                        <div className="truncate">
-                          <div className="text-sm font-semibold text-[var(--text-main)] group-hover:text-[var(--accent-primary)] transition-colors truncate">
-                            {game.title}
-                          </div>
-                          <div className="text-[11px] text-[var(--text-secondary)] flex items-center gap-2">
-                            <span>{game.category}</span>
-                            <span>•</span>
-                            <span>{game.fileSize}</span>
-                            <span>•</span>
-                            <span>{game.version}</span>
-                          </div>
-                        </div>
-                      </div>
+              {/* Search Suggestions Dropdown */}
+              {isFocused && searchQuery.trim().length > 0 && (
+                <div className="absolute top-full left-0 right-0 mt-2 rounded-xl bg-white border border-[#DCE4EE] shadow-[var(--shadow-elevated)] z-30 overflow-hidden animate-modal-in">
+                  <div className="px-4 py-2 text-[11px] font-bold text-[#64748B] uppercase tracking-wider bg-[#F4F6FA] border-b border-[#DCE4EE]">
+                    Matching Titles ({suggestions.length})
+                  </div>
 
-                      <div className="flex items-center gap-2 pl-2 flex-shrink-0">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setIsFocused(false);
-                            onQuickDownload(game);
-                          }}
-                          className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--accent-primary-text)] text-xs font-semibold transition-transform active:scale-95 shadow-sm"
-                        >
-                          <Download className="w-3 h-3" />
-                          <span>Download</span>
-                        </button>
-                      </div>
+                  {suggestions.length > 0 ? (
+                    <ul className="divide-y divide-[#E8EEF5]">
+                      {suggestions.map((game) => (
+                        <li key={game.id}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onSelectGame(game);
+                              setIsFocused(false);
+                            }}
+                            className="w-full flex items-center justify-between gap-3 px-4 py-3 hover:bg-[#F4F6FA] transition-colors text-left cursor-pointer group"
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <GameImage category={game.category} size="sm" />
+                              <div className="min-w-0">
+                                <div className="text-sm font-bold text-[#182438] group-hover:text-[#173B6C] truncate">
+                                  {game.title}
+                                </div>
+                                <div className="text-xs text-[#64748B] truncate">
+                                  {game.category} · {game.fileSize} · {game.version}
+                                </div>
+                              </div>
+                            </div>
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0D9488] flex-shrink-0">
+                              View
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className="px-4 py-6 text-center text-sm text-[#64748B]">
+                      No matches for{' '}
+                      <span className="font-semibold text-[#182438]">&ldquo;{searchQuery}&rdquo;</span>
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="p-4 text-center text-xs text-[var(--text-secondary)]">
-                  No matching games found for &quot;<span className="text-[var(--text-main)] font-semibold">{searchQuery}</span>&quot;
+                  )}
                 </div>
               )}
             </div>
-          )}
+
+            {/* Quiet Popular Search Links */}
+            <div className="flex items-center flex-wrap gap-x-2 gap-y-2 text-xs">
+              <span className="text-[#CBD8E8] font-medium mr-1">Popular:</span>
+              {POPULAR_SEARCHES.map((term) => (
+                <button
+                  key={term}
+                  type="button"
+                  onClick={() => {
+                    onSearchChange(term);
+                    onScrollToGames();
+                  }}
+                  className="px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 border border-white/15 text-white font-medium transition-colors cursor-pointer"
+                >
+                  {term}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Right Column: Directory Snapshot 2x2 Panel + Featured Pick */}
+          <div className="lg:col-span-5 space-y-3.5">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 p-4">
+                <Layers className="w-4 h-4 text-[#F59E0B] mb-2" />
+                <div className="text-2xl font-extrabold text-white leading-none">
+                  {totalGamesCount}
+                </div>
+                <div className="text-xs text-[#D7E4F3] mt-1 font-medium">Curated Titles</div>
+              </div>
+
+              <div className="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 p-4">
+                <WifiOff className="w-4 h-4 text-[#5EEAD4] mb-2" />
+                <div className="text-2xl font-extrabold text-white leading-none">
+                  {offlineGamesCount}
+                </div>
+                <div className="text-xs text-[#D7E4F3] mt-1 font-medium">Offline Ready</div>
+              </div>
+
+              <div className="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 p-4">
+                <Star className="w-4 h-4 text-[#F59E0B] fill-[#F59E0B] mb-2" />
+                <div className="text-2xl font-extrabold text-white leading-none">{avgRating}</div>
+                <div className="text-xs text-[#D7E4F3] mt-1 font-medium">Average Rating</div>
+              </div>
+
+              <div className="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 p-4">
+                <ShieldCheck className="w-4 h-4 text-[#5EEAD4] mb-2" />
+                <div className="text-2xl font-extrabold text-white leading-none">0</div>
+                <div className="text-xs text-[#D7E4F3] mt-1 font-medium">Gambling Links</div>
+              </div>
+            </div>
+
+            {topPick && (
+              <button
+                type="button"
+                onClick={() => onSelectGame(topPick)}
+                className="group w-full text-left rounded-xl bg-white p-4 shadow-xl shadow-[#0F2A4E]/25 border border-white/40 hover:border-[#F59E0B] transition-all cursor-pointer flex items-center gap-3.5"
+              >
+                <GameImage category={topPick.category} size="md" />
+                <div className="flex-1 min-w-0">
+                  <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#B45309] mb-0.5">
+                    <Award className="w-3 h-3 text-[#F59E0B]" />
+                    <span>Featured Editors&apos; Pick</span>
+                  </div>
+                  <div className="text-sm font-extrabold text-[#182438] group-hover:text-[#173B6C] truncate">
+                    {topPick.title}
+                  </div>
+                  <div className="text-xs text-[#64748B] truncate mt-0.5">
+                    {topPick.developer} · {topPick.fileSize}
+                  </div>
+                </div>
+                <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#F4F6FA] group-hover:bg-[#173B6C] text-[#173B6C] group-hover:text-white transition-colors flex-shrink-0">
+                  <ArrowRight className="w-4 h-4" />
+                </span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </section>

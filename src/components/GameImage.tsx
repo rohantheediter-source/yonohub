@@ -1,77 +1,43 @@
-import React, { useState } from 'react';
-import { Gamepad2, Trophy, Crown } from 'lucide-react';
-import type { GameCategory } from '../types/game';
+import React from 'react';
+import { Gamepad2, Spade, Puzzle } from 'lucide-react';
+import type { Game } from '../types/game';
+import { getGameTheme } from '../utils/categoryTheme';
 
 interface GameImageProps {
-  src: string;
-  alt: string;
-  category?: string | GameCategory;
-  className?: string;
-  isIcon?: boolean;
+  category: Game['category'];
+  size?: 'sm' | 'md' | 'lg';
 }
 
-export const GameImage: React.FC<GameImageProps> = ({
-  src,
-  alt,
-  category,
-  className = '',
-  isIcon = true,
-}) => {
-  const [error, setError] = useState(false);
-  const [loaded, setLoaded] = useState(false);
+export const GameImage: React.FC<GameImageProps> = ({ category, size = 'md' }) => {
+  const theme = getGameTheme(category);
 
-  // Category based theme gradient for fallback
-  const getCategoryColor = () => {
+  const boxSize =
+    size === 'sm'
+      ? 'w-10 h-10 rounded-lg'
+      : size === 'lg'
+      ? 'w-16 h-16 rounded-2xl'
+      : 'w-12 h-12 rounded-xl';
+
+  const iconSize = size === 'sm' ? 'w-5 h-5' : size === 'lg' ? 'w-8 h-8' : 'w-5 h-5';
+
+  const renderIcon = () => {
     switch (category) {
-      case 'Diwa':
-        return 'from-amber-500/20 to-rose-600/30 text-amber-500';
-      case 'Rummy':
-        return 'from-emerald-500/20 to-teal-600/30 text-emerald-500';
+      case 'Card Games':
+        return <Spade className={`${iconSize} stroke-[1.9]`} />;
+      case 'Board & Puzzle':
+        return <Puzzle className={`${iconSize} stroke-[1.9]`} />;
+      case 'Arcade':
       default:
-        return 'from-[#8B5CF6]/20 to-[#00D6B5]/20 text-[#00D6B5]';
+        return <Gamepad2 className={`${iconSize} stroke-[1.9]`} />;
     }
   };
-
-  const getCategoryIcon = () => {
-    switch (category) {
-      case 'Diwa':
-        return <Crown className="w-1/2 h-1/2" />;
-      case 'Rummy':
-        return <Trophy className="w-1/2 h-1/2" />;
-      default:
-        return <Gamepad2 className="w-1/2 h-1/2" />;
-    }
-  };
-
-  if (error || !src) {
-    return (
-      <div
-        className={`flex items-center justify-center bg-gradient-to-br ${getCategoryColor()} border border-[#303946] overflow-hidden ${className}`}
-        aria-label={alt}
-      >
-        {getCategoryIcon()}
-      </div>
-    );
-  }
 
   return (
-    <div className={`relative overflow-hidden bg-[#191E27] ${className}`}>
-      {!loaded && (
-        <div className="absolute inset-0 bg-[#191E27] animate-pulse flex items-center justify-center">
-          <Gamepad2 className="w-5 h-5 text-[#303946]" />
-        </div>
-      )}
-      <img
-        src={src}
-        alt={alt}
-        loading="lazy"
-        decoding="async"
-        onLoad={() => setLoaded(true)}
-        onError={() => setError(true)}
-        className={`w-full h-full object-cover transition-opacity duration-300 ${
-          loaded ? 'opacity-100' : 'opacity-0'
-        } ${isIcon ? 'rounded-xl' : ''}`}
-      />
+    <div
+      className={`${boxSize} ${theme.iconBg} ${theme.iconText} flex items-center justify-center flex-shrink-0 shadow-xs`}
+      aria-hidden="true"
+    >
+      {renderIcon()}
     </div>
   );
 };

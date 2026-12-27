@@ -1,29 +1,31 @@
 import React, { useState, useEffect } from 'react';
 import {
   X,
-  Download,
   Star,
-  ExternalLink,
   Calendar,
   HardDrive,
   Cpu,
   Smartphone,
   Share2,
   CheckCircle2,
-  Sparkles,
   ArrowLeft,
-  Maximize2,
   Bookmark,
-  BookmarkCheck,
+  WifiOff,
+  Users,
+  ShieldCheck,
+  Award,
 } from 'lucide-react';
 import type { Game } from '../types/game';
+import { getGameTheme } from '../utils/categoryTheme';
 import { GameImage } from './GameImage';
 import { GameCard } from './GameCard';
 
 interface GameDetailsModalProps {
   game: Game | null;
+  isSaved: boolean;
+  savedIds: Set<string>;
   onClose: () => void;
-  onDownload: (game: Game) => void;
+  onToggleSave: (game: Game) => void;
   allGames: Game[];
   onSelectGame: (game: Game) => void;
   onShowToast: (message: string) => void;
@@ -31,29 +33,20 @@ interface GameDetailsModalProps {
 
 export const GameDetailsModal: React.FC<GameDetailsModalProps> = ({
   game,
+  isSaved,
+  savedIds,
   onClose,
-  onDownload,
+  onToggleSave,
   allGames,
   onSelectGame,
   onShowToast,
 }) => {
-  const [selectedScreenshot, setSelectedScreenshot] = useState<string | null>(null);
-  const [isBookmarked, setIsBookmarked] = useState(false);
   const [activeTab, setActiveTab] = useState<'about' | 'features' | 'changelog'>('about');
 
   useEffect(() => {
     if (game) {
-      try {
-        const saved = localStorage.getItem(`bookmark_${game.id}`);
-        setIsBookmarked(saved === 'true');
-      } catch {
-        // ignore
-      }
-      setSelectedScreenshot(null);
-      setActiveTab('about');
-      document.title = `${game.title} - Download Verified APK | Yono Hub`;
+      document.title = `${game.title} | YonoHub`;
 
-      // Inject dynamic JSON-LD structured data for this game
       let script = document.getElementById('game-jsonld') as HTMLScriptElement | null;
       if (!script) {
         script = document.createElement('script');
@@ -70,18 +63,17 @@ export const GameDetailsModal: React.FC<GameDetailsModalProps> = ({
         offers: {
           '@type': 'Offer',
           price: '0',
-          priceCurrency: 'INR',
+          priceCurrency: 'USD',
         },
         aggregateRating: {
           '@type': 'AggregateRating',
           ratingValue: game.rating,
-          ratingCount: parseInt(game.reviewCount.replace(/[^0-9]/g, '')) || 1000,
+          ratingCount: parseInt(game.reviewCount.replace(/[^0-9]/g, ''), 10) * 1000 || 1000,
         },
         description: game.shortDescription,
-        downloadUrl: game.downloadUrl,
       });
     } else {
-      document.title = 'Yono Hub - Download Verified Mobile Games & Rummy APKs';
+      document.title = 'YonoHub — Casual Mobile Games Directory';
       const script = document.getElementById('game-jsonld');
       if (script) script.remove();
     }
@@ -92,307 +84,272 @@ export const GameDetailsModal: React.FC<GameDetailsModalProps> = ({
     };
   }, [game]);
 
-  // Handle escape key
   useEffect(() => {
+    if (!game) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (selectedScreenshot) {
-          setSelectedScreenshot(null);
-        } else {
-          onClose();
-        }
-      }
+      if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedScreenshot, onClose]);
+  }, [game, onClose]);
 
   if (!game) return null;
 
-  const toggleBookmark = () => {
-    const newState = !isBookmarked;
-    setIsBookmarked(newState);
+  const theme = getGameTheme(game.category);
+
+  const handleShare = async () => {
     try {
-      localStorage.setItem(`bookmark_${game.id}`, String(newState));
+      await navigator.clipboard.writeText(window.location.href);
+      onShowToast('Game link copied to clipboard.');
     } catch {
-      // ignore
-    }
-    onShowToast(newState ? `Added ${game.title} to Saved Games` : `Removed from Saved Games`);
-  };
-
-  const handleShare = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.href);
-      onShowToast('Game link copied to clipboard!');
+      onShowToast('Unable to copy link in this browser.');
     }
   };
 
-  // Related games from same category or popular, excluding current
   const relatedGames = allGames
     .filter((g) => g.id !== game.id && (g.category === game.category || g.isPopular))
     .slice(0, 4);
 
+  const formatDate = (iso: string) => {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return iso;
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-y-auto bg-[var(--modal-overlay)] backdrop-blur-md animate-in fade-in duration-200">
-      {/* Click outside to close overlay */}
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-game-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#0F2342]/45 backdrop-blur-xs"
+    >
       <div className="fixed inset-0" onClick={onClose} />
 
-      {/* Modal Container */}
       <div
         data-testid="game-details-modal"
-        className="relative w-full max-w-4xl bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl shadow-2xl overflow-hidden z-10 my-auto flex flex-col max-h-[92vh]"
+        className="relative w-full max-w-3xl bg-[#F4F6FA] border border-[#DCE4EE] rounded-2xl shadow-[var(--shadow-elevated)] overflow-hidden z-10 flex flex-col max-h-[90vh] animate-modal-in"
       >
-        {/* Top Sticky Header */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 bg-[var(--header-bg)] border-b border-[var(--border-color)] backdrop-blur-md flex-shrink-0">
+        {/* Top Bar */}
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 bg-white border-b border-[#DCE4EE] flex-shrink-0">
           <button
+            type="button"
             onClick={onClose}
-            className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-main)] transition-colors"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#475569] hover:text-[#173B6C] transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to Games</span>
+            <span>Back to Catalog</span>
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
-              onClick={toggleBookmark}
-              title={isBookmarked ? 'Bookmarked' : 'Save Game'}
-              className={`p-2 rounded-xl border transition-colors shadow-sm ${
-                isBookmarked
-                  ? 'bg-[var(--accent-primary)]/15 border-[var(--accent-primary)] text-[var(--accent-primary)] font-bold'
-                  : 'bg-[var(--bg-subtle)] border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-main)]'
+              type="button"
+              onClick={() => onToggleSave(game)}
+              aria-label={isSaved ? 'Remove from saved' : 'Save game'}
+              className={`p-2 rounded-lg border transition-colors cursor-pointer ${
+                isSaved
+                  ? 'bg-[#FEF3C7] border-[#F5DFB0] text-[#B45309]'
+                  : 'bg-[#F4F6FA] border-[#DCE4EE] text-[#64748B] hover:text-[#173B6C]'
               }`}
             >
-              {isBookmarked ? (
-                <BookmarkCheck className="w-4 h-4" />
-              ) : (
-                <Bookmark className="w-4 h-4" />
-              )}
+              <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
             </button>
-
             <button
+              type="button"
               onClick={handleShare}
-              title="Share Game"
-              className="p-2 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-main)] transition-colors shadow-sm"
+              aria-label="Share game link"
+              className="p-2 rounded-lg bg-[#F4F6FA] border border-[#DCE4EE] text-[#64748B] hover:text-[#173B6C] transition-colors cursor-pointer"
             >
               <Share2 className="w-4 h-4" />
             </button>
-
             <button
+              type="button"
               onClick={onClose}
-              className="p-2 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-main)] transition-colors shadow-sm"
+              aria-label="Close modal"
+              className="p-2 rounded-lg bg-[#F4F6FA] border border-[#DCE4EE] text-[#64748B] hover:text-[#182438] transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Scrollable Modal Content */}
-        <div className="overflow-y-auto p-4 sm:p-6 space-y-6">
-          {/* Main Game Info Card */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
-            <div className="flex items-start sm:items-center gap-4">
-              {/* Game Icon */}
-              <div className="w-18 h-18 sm:w-22 sm:h-22 rounded-2xl overflow-hidden border border-[var(--border-color)] bg-[var(--bg-subtle)] shadow-sm flex-shrink-0">
-                <GameImage
-                  src={game.icon}
-                  alt={game.title}
-                  category={game.category}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-
-              {/* Title, Developer, Badges */}
-              <div className="space-y-1.5">
+        {/* Body */}
+        <div className="overflow-y-auto p-5 sm:p-6 space-y-5">
+          {/* Header Card */}
+          <div className="p-5 rounded-2xl bg-white border border-[#DCE4EE] shadow-[var(--shadow-card)] flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div className="flex items-start sm:items-center gap-4 min-w-0">
+              <GameImage category={game.category} size="lg" />
+              <div className="min-w-0 space-y-1.5">
                 <div className="flex items-center flex-wrap gap-2">
-                  <h1 data-testid="modal-game-title" className="text-xl sm:text-2xl font-extrabold text-[var(--text-main)]">
+                  <h2
+                    id="modal-game-title"
+                    data-testid="modal-game-title"
+                    className="text-xl sm:text-2xl font-extrabold text-[#182438] tracking-tight"
+                  >
                     {game.title}
-                  </h1>
-                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--accent-primary)]/15 border border-[var(--accent-primary)]/40 text-[var(--accent-primary)] text-[10px] font-bold">
-                    <CheckCircle2 className="w-3 h-3" />
-                    Verified Safe
-                  </span>
+                  </h2>
+                  {game.isEditorsChoice && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold">
+                      <Award className="w-3 h-3 text-[#D97706]" />
+                      Editors&apos; Pick
+                    </span>
+                  )}
                 </div>
 
-                <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-                  <span className="font-semibold text-[var(--text-main)]">{game.developer}</span>
-                  <span>•</span>
-                  <span className="text-[var(--accent-primary)] font-semibold">{game.category}</span>
+                <div className="flex items-center flex-wrap gap-x-2 gap-y-1 text-xs sm:text-sm text-[#475569]">
+                  <span className="font-bold text-[#182438]">{game.developer}</span>
+                  <span className="text-[#CBD5E1]">·</span>
+                  <span className={`px-2 py-0.5 rounded-md border text-[11px] font-semibold ${theme.badgeClass}`}>
+                    {game.category}
+                  </span>
                   {game.subCategory && (
                     <>
-                      <span>•</span>
+                      <span className="text-[#CBD5E1]">·</span>
                       <span>{game.subCategory}</span>
                     </>
                   )}
                 </div>
 
-                <div className="flex items-center gap-3 pt-1 text-xs">
-                  <div className="flex items-center gap-1 text-amber-500 font-bold bg-[var(--bg-subtle)] px-2 py-0.5 rounded-md border border-[var(--border-color)]">
-                    <Star className="w-3.5 h-3.5 fill-amber-500" />
-                    <span>{game.rating.toFixed(1)}</span>
-                    <span className="text-[var(--text-secondary)] text-[10px] font-normal">
-                      ({game.reviewCount})
+                <div className="flex items-center flex-wrap gap-3 pt-0.5 text-xs">
+                  <span className="inline-flex items-center gap-1 font-bold text-[#182438]">
+                    <Star className="w-3.5 h-3.5 fill-[#F59E0B] text-[#F59E0B]" />
+                    {game.rating.toFixed(1)}
+                    <span className="text-[#64748B] font-normal">({game.reviewCount} reviews)</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[#475569]">
+                    <Users className="w-3.5 h-3.5 text-[#173B6C]" />
+                    {game.players}
+                  </span>
+                  {game.isOffline && (
+                    <span className="inline-flex items-center gap-1 text-[#0F766E] font-medium">
+                      <WifiOff className="w-3.5 h-3.5" />
+                      Offline Ready
                     </span>
-                  </div>
-
-                  <div className="text-[var(--text-secondary)] bg-[var(--bg-subtle)] px-2 py-0.5 rounded-md border border-[var(--border-color)]">
-                    <span className="text-[var(--text-main)] font-semibold">{game.downloads}</span> downloads
-                  </div>
+                  )}
                 </div>
               </div>
             </div>
 
-            {/* Clear Download Actions */}
-            <div className="w-full sm:w-auto flex flex-col gap-2 flex-shrink-0">
+            <div className="flex sm:flex-col gap-2 flex-shrink-0">
               <button
-                onClick={() => onDownload(game)}
-                className="btn-gaming-gradient w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-white text-sm font-extrabold uppercase tracking-wide shadow-lg shadow-teal-500/25 active:scale-95 transition-all cursor-pointer"
+                type="button"
+                onClick={() => onToggleSave(game)}
+                className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+                  isSaved
+                    ? 'bg-[#0D9488] hover:bg-[#0F766E] text-white'
+                    : 'btn-navy'
+                }`}
               >
-                <Download className="w-4 h-4 stroke-[2.5]" />
-                <span>Download APK ({game.fileSize})</span>
+                <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
+                <span>{isSaved ? 'Saved' : 'Save Game'}</span>
               </button>
 
-              <a
-                href={game.downloadUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--bg-subtle)] hover:bg-[var(--border-color)] border border-[var(--border-color)] text-[var(--text-main)] text-xs font-semibold transition-colors shadow-sm"
+              <button
+                type="button"
+                onClick={handleShare}
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#F4F6FA] hover:bg-[#EAF0F7] border border-[#DCE4EE] text-[#182438] text-sm font-semibold transition-colors cursor-pointer"
               >
-                <span>Official App Portal</span>
-                <ExternalLink className="w-3 h-3 text-[var(--accent-secondary)]" />
-              </a>
+                <Share2 className="w-4 h-4 text-[#173B6C]" />
+                <span>Copy Link</span>
+              </button>
             </div>
           </div>
 
-          {/* Quick Technical Specs Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div className="p-3 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] flex items-center gap-3 shadow-sm">
-              <div className="p-2 rounded-lg bg-[var(--bg-subtle)] text-[var(--accent-primary)]">
+          {/* Specs Row */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="p-3.5 rounded-xl bg-white border border-[#DCE4EE] flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-[#EBF1F8] text-[#173B6C] flex items-center justify-center flex-shrink-0">
                 <Cpu className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <div className="text-[10px] uppercase font-bold text-[var(--text-secondary)]">Version</div>
-                <div className="text-xs font-extrabold text-[var(--text-main)] truncate">{game.version}</div>
+                <div className="text-[11px] font-medium text-[#64748B]">Version</div>
+                <div className="text-sm font-bold text-[#182438] truncate">{game.version}</div>
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] flex items-center gap-3 shadow-sm">
-              <div className="p-2 rounded-lg bg-[var(--bg-subtle)] text-[var(--accent-secondary)]">
+            <div className="p-3.5 rounded-xl bg-white border border-[#DCE4EE] flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-[#E6F6F4] text-[#0D9488] flex items-center justify-center flex-shrink-0">
                 <HardDrive className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <div className="text-[10px] uppercase font-bold text-[var(--text-secondary)]">File Size</div>
-                <div className="text-xs font-extrabold text-[var(--text-main)] truncate">{game.fileSize}</div>
+                <div className="text-[11px] font-medium text-[#64748B]">App Size</div>
+                <div className="text-sm font-bold text-[#182438] truncate">{game.fileSize}</div>
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] flex items-center gap-3 shadow-sm">
-              <div className="p-2 rounded-lg bg-[var(--bg-subtle)] text-[var(--accent-primary)]">
+            <div className="p-3.5 rounded-xl bg-white border border-[#DCE4EE] flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-[#EBF1F8] text-[#173B6C] flex items-center justify-center flex-shrink-0">
                 <Smartphone className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <div className="text-[10px] uppercase font-bold text-[var(--text-secondary)]">Requires OS</div>
-                <div className="text-xs font-extrabold text-[var(--text-main)] truncate">{game.minAndroid}</div>
+                <div className="text-[11px] font-medium text-[#64748B]">Requires</div>
+                <div className="text-sm font-bold text-[#182438] truncate">{game.minAndroid}</div>
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] flex items-center gap-3 shadow-sm">
-              <div className="p-2 rounded-lg bg-[var(--bg-subtle)] text-amber-500">
+            <div className="p-3.5 rounded-xl bg-white border border-[#DCE4EE] flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-[#FEF6E6] text-[#D97706] flex items-center justify-center flex-shrink-0">
                 <Calendar className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <div className="text-[10px] uppercase font-bold text-[var(--text-secondary)]">Last Updated</div>
-                <div className="text-xs font-extrabold text-[var(--text-main)] truncate">{game.updatedDate}</div>
+                <div className="text-[11px] font-medium text-[#64748B]">Updated</div>
+                <div className="text-sm font-bold text-[#182438] truncate">
+                  {formatDate(game.updatedDate)}
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Game Screenshots Gallery */}
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-[var(--text-main)] flex items-center gap-1.5">
-                <span>In-Game Screenshots</span>
-                <span className="text-[11px] text-[var(--text-secondary)] font-normal">
-                  ({game.screenshots.length} previews)
-                </span>
-              </h2>
-              <span className="text-[11px] text-[var(--text-secondary)]">Click image to expand</span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {game.screenshots.map((shot, idx) => (
-                <div
-                  key={idx}
-                  onClick={() => setSelectedScreenshot(shot)}
-                  className="group relative aspect-video rounded-xl overflow-hidden border border-[var(--border-color)] bg-[var(--bg-subtle)] cursor-pointer hover:border-[var(--accent-primary)] transition-all shadow-sm"
-                >
-                  <img
-                    src={shot}
-                    alt={`${game.title} preview ${idx + 1}`}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <div className="p-2 rounded-full bg-[var(--bg-secondary)] text-[var(--accent-primary)] border border-[var(--border-color)] shadow-md">
-                      <Maximize2 className="w-4 h-4" />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Description & Features Tabs */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 border-b border-[var(--border-color)]">
+          {/* Content Tabs */}
+          <div className="rounded-xl bg-white border border-[#DCE4EE] overflow-hidden">
+            <div className="flex items-center gap-1 px-4 border-b border-[#DCE4EE]">
               <button
+                type="button"
                 onClick={() => setActiveTab('about')}
-                className={`pb-2.5 px-3 text-xs sm:text-sm font-bold transition-colors border-b-2 ${
+                className={`px-3 py-3 text-xs sm:text-sm font-bold border-b-2 transition-colors cursor-pointer -mb-px ${
                   activeTab === 'about'
-                    ? 'border-[var(--accent-primary)] text-[var(--accent-primary)]'
-                    : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-main)]'
+                    ? 'border-[#0D9488] text-[#173B6C]'
+                    : 'border-transparent text-[#64748B] hover:text-[#182438]'
                 }`}
               >
-                About Game
+                Overview
               </button>
-
               <button
+                type="button"
                 onClick={() => setActiveTab('features')}
-                className={`pb-2.5 px-3 text-xs sm:text-sm font-bold transition-colors border-b-2 ${
+                className={`px-3 py-3 text-xs sm:text-sm font-bold border-b-2 transition-colors cursor-pointer -mb-px ${
                   activeTab === 'features'
-                    ? 'border-[var(--accent-primary)] text-[var(--accent-primary)]'
-                    : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-main)]'
+                    ? 'border-[#0D9488] text-[#173B6C]'
+                    : 'border-transparent text-[#64748B] hover:text-[#182438]'
                 }`}
               >
-                Key Features ({game.features.length})
+                Highlights ({game.features.length})
               </button>
-
               {game.whatsNew && (
                 <button
+                  type="button"
                   onClick={() => setActiveTab('changelog')}
-                  className={`pb-2.5 px-3 text-xs sm:text-sm font-bold transition-colors border-b-2 ${
+                  className={`px-3 py-3 text-xs sm:text-sm font-bold border-b-2 transition-colors cursor-pointer -mb-px ${
                     activeTab === 'changelog'
-                      ? 'border-[var(--accent-primary)] text-[var(--accent-primary)]'
-                      : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-main)]'
+                      ? 'border-[#0D9488] text-[#173B6C]'
+                      : 'border-transparent text-[#64748B] hover:text-[#182438]'
                   }`}
                 >
-                  What&apos;s New
+                  Release Notes
                 </button>
               )}
             </div>
 
-            <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] shadow-sm">
+            <div className="p-5">
               {activeTab === 'about' && (
-                <div className="space-y-3">
-                  <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                    {game.fullDescription}
-                  </p>
-
-                  <div className="pt-2 flex flex-wrap gap-1.5">
+                <div className="space-y-4">
+                  <p className="text-sm text-[#475569] leading-relaxed">{game.fullDescription}</p>
+                  <div className="flex flex-wrap gap-1.5">
                     {game.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="px-2.5 py-1 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-color)] text-xs text-[var(--text-secondary)] font-medium"
+                        className="px-2.5 py-1 rounded-md bg-[#F4F6FA] border border-[#DCE4EE] text-xs font-medium text-[#475569]"
                       >
-                        #{tag}
+                        {tag}
                       </span>
                     ))}
                   </div>
@@ -400,70 +357,54 @@ export const GameDetailsModal: React.FC<GameDetailsModalProps> = ({
               )}
 
               {activeTab === 'features' && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {game.features.map((feat, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-color)] text-xs text-[var(--text-main)] font-medium"
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {game.features.map((feat) => (
+                    <li
+                      key={feat}
+                      className="flex items-start gap-2.5 p-3 rounded-lg bg-[#F4F6FA] border border-[#E8EEF5] text-sm font-medium text-[#182438]"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-[var(--accent-primary)] flex-shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#0D9488] flex-shrink-0 mt-0.5" />
                       <span>{feat}</span>
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
               )}
 
-              {activeTab === 'changelog' && (
-                <div className="space-y-2 text-xs text-[var(--text-secondary)] leading-relaxed">
-                  <div className="font-bold text-[var(--text-main)] flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
-                    <span>Recent Update ({game.version})</span>
+              {activeTab === 'changelog' && game.whatsNew && (
+                <div className="space-y-1.5">
+                  <div className="text-sm font-bold text-[#182438]">
+                    Version {game.version} · {formatDate(game.updatedDate)}
                   </div>
-                  <p>{game.whatsNew}</p>
+                  <p className="text-sm text-[#475569] leading-relaxed">{game.whatsNew}</p>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Safe & Authorized Download Guarantee */}
-          <div className="p-3.5 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-color)] flex items-center justify-between flex-wrap gap-2 text-xs text-[var(--text-secondary)]">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[var(--accent-primary)]" />
-              <span>
-                Package:{' '}
-                <code className="text-[var(--text-main)] font-semibold bg-[var(--bg-card)] px-1.5 py-0.5 rounded border border-[var(--border-color)]">
-                  {game.packageName}
-                </code>
-              </span>
-            </div>
-            <div className="text-[11px] text-[var(--text-secondary)]">
-              Verified by Google Play Protect & VirusTotal Scan
-            </div>
+          {/* Info Note */}
+          <div className="p-3.5 rounded-xl bg-[#E6F6F4] border border-[#B8E6E0] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#182438]">
+            <span className="inline-flex items-center gap-2 font-semibold">
+              <ShieldCheck className="w-4 h-4 text-[#0D9488] flex-shrink-0" />
+              <span>Informational casual game listing · Zero betting or gambling links.</span>
+            </span>
+            <code className="text-[11px] font-semibold text-[#173B6C] bg-white px-2 py-0.5 rounded border border-[#B8E6E0] self-start sm:self-auto">
+              {game.packageName}
+            </code>
           </div>
 
-          {/* Related Games Section (Compact horizontal cards!) */}
+          {/* Related Titles */}
           {relatedGames.length > 0 && (
-            <div className="space-y-3 pt-2">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold uppercase tracking-wider text-[var(--text-main)]">
-                  Related & Similar Games
-                </h2>
-                <span className="text-xs text-[var(--text-secondary)]">
-                  More in {game.category}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="space-y-3 pt-1">
+              <h3 className="text-sm font-extrabold text-[#182438]">Related Titles</h3>
+              <div className="grid grid-cols-1 gap-2.5">
                 {relatedGames.map((relGame) => (
                   <GameCard
                     key={relGame.id}
                     game={relGame}
-                    onSelect={(g) => {
-                      onSelectGame(g);
-                    }}
-                    onDownload={(g) => {
-                      onDownload(g);
-                    }}
+                    layout="list"
+                    isSaved={savedIds.has(relGame.id)}
+                    onSelect={onSelectGame}
+                    onToggleSave={onToggleSave}
                   />
                 ))}
               </div>
@@ -471,26 +412,6 @@ export const GameDetailsModal: React.FC<GameDetailsModalProps> = ({
           )}
         </div>
       </div>
-
-      {/* Lightbox for screenshots */}
-      {selectedScreenshot && (
-        <div
-          className="fixed inset-0 z-60 bg-black/90 flex items-center justify-center p-4"
-          onClick={() => setSelectedScreenshot(null)}
-        >
-          <button
-            onClick={() => setSelectedScreenshot(null)}
-            className="absolute top-4 right-4 p-2 rounded-full bg-white/20 hover:bg-white/30 text-white"
-          >
-            <X className="w-6 h-6" />
-          </button>
-          <img
-            src={selectedScreenshot}
-            alt="Fullscreen preview"
-            className="max-w-full max-h-[90vh] rounded-xl object-contain shadow-2xl"
-          />
-        </div>
-      )}
     </div>
   );
 };

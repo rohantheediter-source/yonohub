@@ -1,77 +1,101 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { Award, ArrowRight, Star } from 'lucide-react';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { CategoryFilters } from './components/CategoryFilters';
 import { GameList } from './components/GameList';
+import { GameImage } from './components/GameImage';
 import { GameDetailsModal } from './components/GameDetailsModal';
-import { DownloadProgressModal } from './components/DownloadProgressModal';
 import { AboutModal } from './components/AboutModal';
 import { ContactModal } from './components/ContactModal';
 import { LegalModal } from './components/LegalModal';
 import { Toast } from './components/Toast';
-import { FloatingTelegram } from './components/FloatingTelegram';
 import { Footer } from './components/Footer';
 
-import type { Game, GameCategory, FilterState, Theme } from './types/game';
+import type { Game, GameCategory, FilterState } from './types/game';
 import { GAMES_DATA } from './data/gamesData';
 
-export function App() {
-  const [theme, setTheme] = useState<Theme>(() => {
-    try {
-      const saved = localStorage.getItem('yonohub_theme') || localStorage.getItem('nexusplay_theme');
-      if (saved === 'dark' || saved === 'light') return saved;
-    } catch {
-      // ignore
-    }
-    return 'light'; // Default to Light theme as requested!
-  });
+const SAVED_STORAGE_KEY = 'yonohub_saved_games';
 
+function loadSavedIds(): Set<string> {
+  try {
+    const raw = localStorage.getItem(SAVED_STORAGE_KEY);
+    if (raw) {
+      const parsed: unknown = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return new Set(parsed.filter((item): item is string => typeof item === 'string'));
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return new Set();
+}
+
+export function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [filters, setFilters] = useState<FilterState>({
     category: 'All Games',
-    searchQuery: '',
     sortBy: 'popular',
     offlineOnly: false,
     editorsChoiceOnly: false,
+    savedOnly: false,
   });
 
+  const [savedIds, setSavedIds] = useState<Set<string>>(() => loadSavedIds());
   const [selectedGame, setSelectedGame] = useState<Game | null>(null);
-  const [downloadingGame, setDownloadingGame] = useState<Game | null>(null);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [legalType, setLegalType] = useState<'privacy' | 'terms' | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  const toastTimerRef = useRef<number | null>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
       setToastMessage(null);
-    }, 3200);
+      toastTimerRef.current = null;
+    }, 2800);
   }, []);
 
-  // Synchronize HTML theme attribute and meta theme-color
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     try {
-      localStorage.setItem('yonohub_theme', theme);
+      localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(Array.from(savedIds)));
     } catch {
-      // ignore
+      // ignore storage errors
     }
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'light' ? '#F4F6F9' : '#111318');
-    }
-  }, [theme]);
+  }, [savedIds]);
 
-  const toggleTheme = () => {
-    setTheme((prev) => {
-      const next = prev === 'light' ? 'dark' : 'light';
-      showToast(`Switched to ${next === 'light' ? 'Light' : 'Dark'} Theme`);
-      return next;
-    });
-  };
+  const handleToggleSave = useCallback(
+    (game: Game) => {
+      setSavedIds((prev) => {
+        const next = new Set(prev);
+        if (next.has(game.id)) {
+          next.delete(game.id);
+          showToast(`Removed ${game.title} from saved`);
+        } else {
+          next.add(game.id);
+          showToast(`Saved ${game.title}`);
+        }
+        return next;
+      });
+    },
+    [showToast]
+  );
 
-  // Sync hash routing for shareable game links: #/game/:slug
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash;
@@ -87,98 +111,121 @@ export function App() {
     };
 
     window.addEventListener('hashchange', handleHashChange);
-    handleHashChange(); // check on mount
+    handleHashChange();
 
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
-  const openGameDetails = (game: Game) => {
+  const openGameDetails = useCallback((game: Game) => {
     setSelectedGame(game);
     window.location.hash = `#/game/${game.slug}`;
-  };
+  }, []);
 
-  const closeGameDetails = () => {
+  const closeGameDetails = useCallback(() => {
     setSelectedGame(null);
     if (window.location.hash.startsWith('#/game/')) {
       window.history.pushState(null, '', window.location.pathname);
     }
-  };
+  }, []);
 
-  const handleQuickDownload = (game: Game) => {
-    setDownloadingGame(game);
-  };
-
-  // Scroll smoothly to games list
-  const scrollToGames = () => {
+  const scrollToGames = useCallback(() => {
     const el = document.getElementById('games-section');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-  };
+  }, []);
 
-  // Reset to Home view
-  const handleResetHome = () => {
+  const handleOpenSearch = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.setTimeout(() => {
+      searchInputRef.current?.focus();
+    }, 150);
+  }, []);
+
+  const handleResetFilters = useCallback(() => {
     setSearchQuery('');
     setFilters({
       category: 'All Games',
-      searchQuery: '',
       sortBy: 'popular',
       offlineOnly: false,
       editorsChoiceOnly: false,
+      savedOnly: false,
     });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    showToast('Returned to Yono Hub Home');
-  };
-
-  // Category counts
-  const categoryCounts = useMemo(() => {
-    const counts: Record<GameCategory, number> = {
-      'All Games': GAMES_DATA.length,
-      'Popular Games': GAMES_DATA.filter((g) => g.isPopular).length,
-      'New Release': GAMES_DATA.filter((g) => g.isNew).length,
-      Rummy: GAMES_DATA.filter((g) => (g.isRummy || g.category === 'Rummy') && g.category !== 'Diwa').length,
-      Diwa: GAMES_DATA.filter((g) => g.category === 'Diwa' || g.isDiwa).length,
-    };
-    return counts;
   }, []);
 
-  // Filtered & Sorted Games
+  const handleResetHome = useCallback(() => {
+    handleResetFilters();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [handleResetFilters]);
+
+  const handleSelectCategory = useCallback((cat: GameCategory) => {
+    setFilters((prev) => ({ ...prev, category: cat, savedOnly: false }));
+  }, []);
+
+  const handleUpdateFilters = useCallback((updates: Partial<FilterState>) => {
+    setFilters((prev) => ({ ...prev, ...updates }));
+  }, []);
+
+  const handleToggleSavedOnly = useCallback(() => {
+    setFilters((prev) => ({ ...prev, savedOnly: !prev.savedOnly }));
+  }, []);
+
+  const categoryCounts = useMemo<Record<GameCategory, number>>(
+    () => ({
+      'All Games': GAMES_DATA.length,
+      Popular: GAMES_DATA.filter((g) => g.isPopular).length,
+      'New Releases': GAMES_DATA.filter((g) => g.isNew).length,
+      'Card Games': GAMES_DATA.filter((g) => g.category === 'Card Games').length,
+      Arcade: GAMES_DATA.filter((g) => g.category === 'Arcade').length,
+      'Board & Puzzle': GAMES_DATA.filter((g) => g.category === 'Board & Puzzle').length,
+    }),
+    []
+  );
+
+  const offlineGamesCount = useMemo(
+    () => GAMES_DATA.filter((g) => g.isOffline).length,
+    []
+  );
+
+  const editorsHighlights = useMemo(
+    () => GAMES_DATA.filter((g) => g.isEditorsChoice).slice(0, 3),
+    []
+  );
+
+  const hasActiveFilters =
+    searchQuery.trim().length > 0 ||
+    filters.category !== 'All Games' ||
+    filters.sortBy !== 'popular' ||
+    filters.offlineOnly ||
+    filters.editorsChoiceOnly ||
+    filters.savedOnly;
+
   const filteredGames = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
     return GAMES_DATA.filter((game) => {
-      // Search match
-      const query = searchQuery.trim().toLowerCase();
       if (query) {
-        const titleMatch = game.title.toLowerCase().includes(query);
-        const descMatch = game.shortDescription.toLowerCase().includes(query);
-        const devMatch = game.developer.toLowerCase().includes(query);
-        const tagMatch = game.tags.some((t) => t.toLowerCase().includes(query));
-        const categoryMatch = game.category.toLowerCase().includes(query);
-        if (!titleMatch && !descMatch && !devMatch && !tagMatch && !categoryMatch) {
-          return false;
-        }
+        const matches =
+          game.title.toLowerCase().includes(query) ||
+          game.shortDescription.toLowerCase().includes(query) ||
+          game.developer.toLowerCase().includes(query) ||
+          game.category.toLowerCase().includes(query) ||
+          game.tags.some((t) => t.toLowerCase().includes(query));
+        if (!matches) return false;
       }
 
-      // Category Filter
-      if (filters.category === 'Popular Games') {
+      if (filters.savedOnly) {
+        if (!savedIds.has(game.id)) return false;
+      } else if (filters.category === 'Popular') {
         if (!game.isPopular) return false;
-      } else if (filters.category === 'New Release') {
+      } else if (filters.category === 'New Releases') {
         if (!game.isNew) return false;
-      } else if (filters.category === 'Rummy') {
-        if (game.category === 'Diwa' || (!game.isRummy && game.category !== 'Rummy')) return false;
-      } else if (filters.category === 'Diwa') {
-        if (game.category !== 'Diwa' && !game.isDiwa) return false;
-      }
-      // If 'All Games', shows ALL games!
-
-      // Offline filter
-      if (filters.offlineOnly && !game.isOffline) {
-        return false;
+      } else if (filters.category !== 'All Games') {
+        if (game.category !== filters.category) return false;
       }
 
-      // Editors choice filter
-      if (filters.editorsChoiceOnly && !game.isEditorsChoice) {
-        return false;
-      }
+      if (filters.offlineOnly && !game.isOffline) return false;
+      if (filters.editorsChoiceOnly && !game.isEditorsChoice) return false;
 
       return true;
     }).sort((a, b) => {
@@ -192,108 +239,133 @@ export function App() {
         return new Date(b.updatedDate).getTime() - new Date(a.updatedDate).getTime();
       }
       if (filters.sortBy === 'size') {
-        const parseSize = (str: string) => {
-          const val = parseFloat(str);
-          if (str.includes('GB')) return val * 1024;
-          return val;
-        };
-        return parseSize(a.fileSize) - parseSize(b.fileSize);
+        const parseMb = (size: string) => parseFloat(size) || 0;
+        return parseMb(a.fileSize) - parseMb(b.fileSize);
       }
-      // Default: 'popular'
       if (a.isPopular && !b.isPopular) return -1;
       if (!a.isPopular && b.isPopular) return 1;
       return b.rating - a.rating;
     });
-  }, [searchQuery, filters]);
+  }, [searchQuery, filters, savedIds]);
 
-  const handleSelectCategory = (cat: GameCategory) => {
-    setFilters((prev) => ({ ...prev, category: cat }));
-  };
-
-  const handleUpdateFilters = (updates: Partial<FilterState>) => {
-    setFilters((prev) => ({ ...prev, ...updates }));
-  };
-
-  const handleResetFilters = () => {
-    setSearchQuery('');
-    setFilters({
-      category: 'All Games',
-      searchQuery: '',
-      sortBy: 'popular',
-      offlineOnly: false,
-      editorsChoiceOnly: false,
-    });
-  };
+  const currentSectionTitle = searchQuery.trim()
+    ? `Results for "${searchQuery.trim()}"`
+    : filters.savedOnly
+    ? 'Saved Titles'
+    : filters.category;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-main)] text-[var(--text-main)] selection:bg-[var(--accent-primary)] selection:text-white transition-colors duration-200">
-      {/* Header */}
+    <div className="min-h-screen flex flex-col bg-[#F4F6FA] text-[#182438] selection:bg-[#0D9488]/20 selection:text-[#173B6C]">
       <Header
         currentCategory={filters.category}
+        savedCount={savedIds.size}
+        savedOnly={filters.savedOnly}
         onSelectCategory={handleSelectCategory}
+        onToggleSavedOnly={handleToggleSavedOnly}
         onOpenAbout={() => setIsAboutOpen(true)}
-        onOpenSearch={() => {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-          const input = document.querySelector('input[type="text"]') as HTMLInputElement;
-          input?.focus();
-        }}
+        onOpenContact={() => setIsContactOpen(true)}
+        onOpenSearch={handleOpenSearch}
         onScrollToGames={scrollToGames}
         onResetHome={handleResetHome}
-        theme={theme}
-        onToggleTheme={toggleTheme}
       />
 
-      {/* Main Content */}
       <main className="flex-1 w-full">
-        {/* Compact Hero Section */}
         <Hero
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onClearSearch={() => setSearchQuery('')}
           games={GAMES_DATA}
           onSelectGame={openGameDetails}
-          onQuickDownload={handleQuickDownload}
+          onScrollToGames={scrollToGames}
           totalGamesCount={GAMES_DATA.length}
+          offlineGamesCount={offlineGamesCount}
+          searchInputRef={searchInputRef}
         />
 
-        {/* Central Content Container */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-          {/* Category Filters Bar */}
+        {/* Categories + Catalog on #F4F6FA */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-11 space-y-9">
           <CategoryFilters
             filters={filters}
-            onSelectCategory={(cat) => {
-              handleSelectCategory(cat);
-              scrollToGames();
-            }}
+            onSelectCategory={handleSelectCategory}
             onUpdateFilters={handleUpdateFilters}
+            onResetFilters={handleResetFilters}
             categoryCounts={categoryCounts}
+            savedCount={savedIds.size}
+            hasActiveFilters={hasActiveFilters}
           />
 
-          {/* Game List Section (Most Important Section) */}
           <GameList
             games={filteredGames}
-            totalAvailableGames={GAMES_DATA.length}
+            savedIds={savedIds}
             onSelectGame={openGameDetails}
-            onDownloadGame={handleQuickDownload}
+            onToggleSave={handleToggleSave}
             onResetFilters={handleResetFilters}
-            currentCategoryTitle={
-              searchQuery.trim()
-                ? `Results for "${searchQuery}"`
-                : filters.category === 'All Games'
-                ? 'All Available Games'
-                : filters.category === 'Popular Games'
-                ? 'Popular Games'
-                : filters.category === 'New Release'
-                ? 'New Release Games'
-                : filters.category === 'Diwa'
-                ? 'Diwa Games'
-                : 'Rummy Games'
-            }
+            currentCategoryTitle={currentSectionTitle}
           />
         </div>
+
+        {/* Alternating Soft-Navy Band: Editors' Highlights */}
+        {!hasActiveFilters && editorsHighlights.length > 0 && (
+          <section className="w-full bg-[#EAF0F7]/75 border-t border-[#DCE4EE] py-10 sm:py-12">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+              <div className="flex items-end justify-between gap-4">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#B45309] mb-1">
+                    <Award className="w-3.5 h-3.5 text-[#F59E0B]" />
+                    <span>Editors&apos; Highlights</span>
+                  </div>
+                  <h2 className="text-lg sm:text-xl font-extrabold text-[#182438] tracking-tight">
+                    Standout casual titles worth saving
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleUpdateFilters({ editorsChoiceOnly: true });
+                    scrollToGames();
+                  }}
+                  className="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-[#173B6C] hover:text-[#0D9488] transition-colors cursor-pointer"
+                >
+                  <span>View all picks</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {editorsHighlights.map((game) => (
+                  <button
+                    key={game.id}
+                    type="button"
+                    onClick={() => openGameDetails(game)}
+                    className="pro-card group text-left rounded-2xl bg-white border border-[#DCE4EE] hover:border-[#173B6C]/40 p-5 flex flex-col gap-3 cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <GameImage category={game.category} size="md" />
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FEF6E6] border border-[#F5DFB0] text-xs font-bold text-[#92400E]">
+                        <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]" />
+                        {game.rating.toFixed(1)}
+                      </span>
+                    </div>
+                    <div>
+                      <h3 className="text-sm sm:text-base font-bold text-[#182438] group-hover:text-[#173B6C] transition-colors">
+                        {game.title}
+                      </h3>
+                      <p className="text-xs text-[#475569] line-clamp-2 mt-1 leading-relaxed">
+                        {game.shortDescription}
+                      </p>
+                    </div>
+                    <div className="pt-1 mt-auto inline-flex items-center gap-1 text-xs font-bold text-[#0D9488] group-hover:translate-x-0.5 transition-transform">
+                      <span>Inspect profile</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
       </main>
 
-      {/* Footer */}
       <Footer
         onOpenAbout={() => setIsAboutOpen(true)}
         onOpenContact={() => setIsContactOpen(true)}
@@ -305,46 +377,28 @@ export function App() {
         }}
       />
 
-      {/* Game Details Modal / Dedicated View */}
       <GameDetailsModal
+        key={selectedGame?.id ?? 'none'}
         game={selectedGame}
+        isSaved={selectedGame ? savedIds.has(selectedGame.id) : false}
+        savedIds={savedIds}
         onClose={closeGameDetails}
-        onDownload={handleQuickDownload}
+        onToggleSave={handleToggleSave}
         allGames={GAMES_DATA}
         onSelectGame={openGameDetails}
         onShowToast={showToast}
       />
 
-      {/* Download Progress / Verification Modal */}
-      <DownloadProgressModal
-        game={downloadingGame}
-        onClose={() => setDownloadingGame(null)}
-        onShowToast={showToast}
-      />
+      <AboutModal isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
 
-      {/* About Modal */}
-      <AboutModal
-        isOpen={isAboutOpen}
-        onClose={() => setIsAboutOpen(false)}
-      />
-
-      {/* Contact Us Modal */}
       <ContactModal
         isOpen={isContactOpen}
         onClose={() => setIsContactOpen(false)}
         onShowToast={showToast}
       />
 
-      {/* Legal (Privacy & Terms) Modal */}
-      <LegalModal
-        type={legalType}
-        onClose={() => setLegalType(null)}
-      />
+      <LegalModal type={legalType} onClose={() => setLegalType(null)} />
 
-      {/* Floating Telegram Community Button */}
-      <FloatingTelegram url="https://t.me/+jIIGcRbh3Hc3MmU1" />
-
-      {/* Toast Notification */}
       <Toast message={toastMessage} />
     </div>
   );

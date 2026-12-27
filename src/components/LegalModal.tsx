@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { X, Shield, FileText } from 'lucide-react';
 
 interface LegalModalProps {
@@ -7,90 +7,111 @@ interface LegalModalProps {
 }
 
 export const LegalModal: React.FC<LegalModalProps> = ({ type, onClose }) => {
+  useEffect(() => {
+    if (!type) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [type, onClose]);
+
   if (!type) return null;
 
   const isPrivacy = type === 'privacy';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[var(--modal-overlay)] backdrop-blur-md animate-in fade-in duration-200">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="legal-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#0F2342]/45 backdrop-blur-xs"
+    >
       <div className="fixed inset-0" onClick={onClose} />
 
-      <div className="relative w-full max-w-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl shadow-2xl p-5 sm:p-6 z-10 space-y-4 max-h-[85vh] overflow-y-auto">
-        <div className="flex items-center justify-between pb-3 border-b border-[var(--border-color)]">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-color)] text-[var(--accent-primary)] shadow-sm">
-              {isPrivacy ? <Shield className="w-4 h-4" /> : <FileText className="w-4 h-4" />}
+      <div className="relative w-full max-w-2xl bg-[#F4F6FA] border border-[#DCE4EE] rounded-2xl shadow-[var(--shadow-elevated)] overflow-hidden z-10 max-h-[85vh] flex flex-col animate-modal-in">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-4 bg-white border-b border-[#DCE4EE]">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#E6F6F4] text-[#0D9488] flex items-center justify-center flex-shrink-0">
+              {isPrivacy ? <Shield className="w-5 h-5" /> : <FileText className="w-5 h-5" />}
             </div>
             <div>
-              <h3 className="text-base font-bold text-[var(--text-main)]">
-                {isPrivacy ? 'Privacy Policy' : 'Terms & Conditions'}
+              <h3 id="legal-modal-title" className="text-base font-extrabold text-[#182438]">
+                {isPrivacy ? 'Privacy Policy' : 'Terms of Use'}
               </h3>
-              <p className="text-xs text-[var(--text-secondary)]">Effective Date: October 2026</p>
+              <p className="text-xs font-medium text-[#64748B]">Updated December 2026</p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-main)]"
+            aria-label="Close dialog"
+            className="p-2 rounded-lg bg-[#F4F6FA] border border-[#DCE4EE] text-[#64748B] hover:text-[#182438] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="space-y-3 text-xs text-[var(--text-secondary)] leading-relaxed">
+        <div className="p-5 sm:p-6 space-y-3 text-sm text-[#475569] leading-relaxed overflow-y-auto">
           {isPrivacy ? (
             <>
-              <h4 className="text-sm font-bold text-[var(--text-main)]">1. Information We Collect</h4>
-              <p>
-                Yono Hub does not require account creation to browse or download games. We do
-                not collect personal identifiers like your address or phone number. We may collect
-                anonymized telemetry such as browser type and search queries to optimize server
-                performance.
-              </p>
-
-              <h4 className="text-sm font-bold text-[var(--text-main)]">2. Local Storage</h4>
-              <p>
-                We use client-side local storage solely to retain your saved favorites and UI
-                preferences locally on your device without transmitting them to external trackers.
-              </p>
-
-              <h4 className="text-sm font-bold text-[var(--text-main)]">3. Third-Party Links</h4>
-              <p>
-                Our platform contains outbound links to authorized platforms such as official app
-                portals and download mirrors. We encourage you to review their respective privacy practices.
-              </p>
+              <div className="p-4 rounded-xl bg-white border border-[#DCE4EE]">
+                <h4 className="font-bold text-[#182438] mb-1">1. No Account Required</h4>
+                <p>
+                  YonoHub does not require account registration, payment details, or personal
+                  identification to browse games or filter categories.
+                </p>
+              </div>
+              <div className="p-4 rounded-xl bg-white border border-[#DCE4EE]">
+                <h4 className="font-bold text-[#182438] mb-1">2. Local Storage</h4>
+                <p>
+                  Saved games are stored solely in your browser&apos;s local storage so your list
+                  persists across visits without being sent to external servers.
+                </p>
+              </div>
+              <div className="p-4 rounded-xl bg-white border border-[#DCE4EE]">
+                <h4 className="font-bold text-[#182438] mb-1">3. Feedback Form</h4>
+                <p>
+                  The contact form in this build runs client-side and does not transmit your
+                  message to third-party trackers.
+                </p>
+              </div>
             </>
           ) : (
             <>
-              <h4 className="text-sm font-bold text-[var(--text-main)]">1. Acceptance of Terms</h4>
-              <p>
-                By accessing and utilizing Yono Hub, you acknowledge and agree to comply with
-                these Terms of Service. If you disagree with any portion, please discontinue
-                use immediately.
-              </p>
-
-              <h4 className="text-sm font-bold text-[var(--text-main)]">2. Permitted Use & Safety</h4>
-              <p>
-                Yono Hub provides an index of mobile applications for informational and download
-                purposes. Users agree not to reverse engineer, disrupt network connectivity, or
-                attempt unauthorized scraping of our services.
-              </p>
-
-              <h4 className="text-sm font-bold text-[var(--text-main)]">3. Intellectual Property</h4>
-              <p>
-                All trademarks, copyrights, game titles, and digital assets belong to their
-                respective owners. Yono Hub operates as an independent discovery directory.
-              </p>
+              <div className="p-4 rounded-xl bg-white border border-[#DCE4EE]">
+                <h4 className="font-bold text-[#182438] mb-1">1. Informational Directory</h4>
+                <p>
+                  YonoHub provides an organized directory of casual, non-gambling game profiles
+                  for discovery and reference purposes only.
+                </p>
+              </div>
+              <div className="p-4 rounded-xl bg-white border border-[#DCE4EE]">
+                <h4 className="font-bold text-[#182438] mb-1">2. No Betting or Wagering</h4>
+                <p>
+                  Real-money gambling, betting links, and affiliate promotions are not hosted or
+                  promoted on this website.
+                </p>
+              </div>
+              <div className="p-4 rounded-xl bg-white border border-[#DCE4EE]">
+                <h4 className="font-bold text-[#182438] mb-1">3. Acceptable Use</h4>
+                <p>
+                  Users agree to use this site lawfully and refrain from disrupting site
+                  functionality or misrepresenting listed titles.
+                </p>
+              </div>
             </>
           )}
-        </div>
 
-        <div className="pt-2 flex justify-end">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-[var(--bg-subtle)] hover:bg-[var(--border-color)] text-[var(--text-main)] text-xs font-semibold shadow-sm"
-          >
-            Close
-          </button>
+          <div className="pt-2 flex justify-end">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-5 py-2.5 rounded-lg btn-navy text-sm font-semibold cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
         </div>
       </div>
     </div>

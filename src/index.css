@@ -1,125 +1,138 @@
 @import "tailwindcss";
 
 :root {
-  --bg-main: #F4F6F9;
-  --bg-secondary: #FFFFFF;
+  --bg-page: #F4F6FA;
+  --bg-band: #EAF0F7;
   --bg-card: #FFFFFF;
-  --bg-card-hover: #F8FAFC;
-  --bg-subtle: #EDF2F7;
-  --bg-input: #FFFFFF;
-  --accent-primary: #00A88F;
-  --accent-primary-hover: #00937D;
-  --accent-primary-text: #FFFFFF;
-  --accent-secondary: #7C3AED;
-  --text-main: #0F172A;
-  --text-secondary: #64748B;
-  --text-muted: #94A3B8;
-  --border-color: #E2E8F0;
-  --border-color-light: #F1F5F9;
-  --border-active: #00A88F;
-  --card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
-  --card-shadow-hover: 0 8px 20px -4px rgba(0, 168, 143, 0.12), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  --header-bg: rgba(255, 255, 255, 0.95);
-  --modal-overlay: rgba(15, 23, 42, 0.6);
+  --navy: #173B6C;
+  --navy-dark: #0F2A4E;
+  --teal: #0D9488;
+  --teal-dark: #0F766E;
+  --amber: #F59E0B;
+  --amber-soft: #FEF3C7;
+  --text-primary: #182438;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --border: #DCE4EE;
+  --border-subtle: #E8EEF5;
+  --shadow-card: 0 2px 8px -2px rgba(24, 36, 56, 0.06), 0 1px 3px rgba(24, 36, 56, 0.04);
+  --shadow-card-hover: 0 14px 30px -10px rgba(23, 59, 108, 0.14), 0 4px 10px -4px rgba(13, 148, 136, 0.08);
+  --shadow-elevated: 0 24px 48px -12px rgba(15, 42, 78, 0.2), 0 8px 18px -6px rgba(24, 36, 56, 0.08);
   color-scheme: light;
 }
 
-[data-theme="dark"] {
-  --bg-main: #111318;
-  --bg-secondary: #191E27;
-  --bg-card: #202733;
-  --bg-card-hover: #262E3C;
-  --bg-subtle: #191E27;
-  --bg-input: #202733;
-  --accent-primary: #00D6B5;
-  --accent-primary-hover: #00C2A4;
-  --accent-primary-text: #111318;
-  --accent-secondary: #8B5CF6;
-  --text-main: #FFFFFF;
-  --text-secondary: #A7B0BE;
-  --text-muted: #64748B;
-  --border-color: #303946;
-  --border-color-light: #202733;
-  --border-active: #00D6B5;
-  --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-  --card-shadow-hover: 0 10px 25px -5px rgba(0, 214, 181, 0.15);
-  --header-bg: rgba(17, 19, 24, 0.95);
-  --modal-overlay: rgba(0, 0, 0, 0.8);
-  color-scheme: dark;
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-page);
 }
 
 body {
   margin: 0;
-  background-color: var(--bg-main);
-  color: var(--text-main);
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* Custom sleek scrollbars */
+/* Subtle architectural scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-main);
+  background: var(--bg-band);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border-color);
+  background: #B8C6D8;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-primary);
+  background: var(--navy);
 }
 
-/* Hide scrollbar for clean horizontal scrolls */
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
+
 .scrollbar-none {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
-/* Custom Gaming Animations & Vibrant Styles */
-@keyframes floatSlow {
-  0%, 100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-8px) rotate(1deg);
-  }
+/* Subtle geometric mesh for hero band only */
+.hero-mesh {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 36px 36px;
 }
 
-@keyframes pulseGlow {
-  0%, 100% {
-    opacity: 0.45;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.85;
-    transform: scale(1.08);
-  }
+/* Refined card elevation */
+.pro-card {
+  box-shadow: var(--shadow-card);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.2s ease;
 }
 
-@keyframes shimmerSweep {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
+.pro-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
 }
 
-@keyframes fadeInCard {
+/* Category tile transition */
+.cat-card {
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.18s ease,
+    border-color 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.cat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card);
+}
+
+/* Polished primary button */
+.btn-navy {
+  background-color: var(--navy);
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(23, 59, 108, 0.22);
+  transition: background-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+}
+
+.btn-navy:hover {
+  background-color: var(--navy-dark);
+  box-shadow: 0 6px 14px -4px rgba(23, 59, 108, 0.32);
+}
+
+.btn-navy:active {
+  transform: scale(0.98);
+}
+
+@keyframes modalFadeIn {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal-in {
+  animation: modalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes toastSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -127,47 +140,6 @@ body {
   }
 }
 
-.animate-float-slow {
-  animation: floatSlow 7s ease-in-out infinite;
-}
-
-.animate-pulse-glow {
-  animation: pulseGlow 5s ease-in-out infinite;
-}
-
-.animate-shimmer {
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-  background-size: 200% 100%;
-  animation: shimmerSweep 2.5s infinite;
-}
-
-.animate-fade-in {
-  animation: fadeInCard 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* Gaming Gradient Button Hover */
-.btn-gaming-gradient {
-  background: linear-gradient(135deg, #00A88F 0%, #10B981 50%, #059669 100%);
-  background-size: 200% 100%;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.btn-gaming-gradient:hover {
-  background-position: right center;
-  box-shadow: 0 4px 15px -1px rgba(16, 185, 129, 0.35);
-  transform: translateY(-1px);
-}
-
-.btn-gaming-gradient:active {
-  transform: scale(0.96);
-}
-
-/* Card Hover Elevation */
-.game-card-transition {
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease;
-}
-
-.game-card-transition:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px -5px rgba(0, 168, 143, 0.12), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
+.animate-toast-in {
+  animation: toastSlideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }

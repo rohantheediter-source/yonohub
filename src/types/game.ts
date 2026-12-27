@@ -1,50 +1,43 @@
-export type Theme = 'light' | 'dark';
-
 export type GameCategory =
   | 'All Games'
-  | 'Popular Games'
-  | 'New Release'
-  | 'Rummy'
-  | 'Diwa';
+  | 'Popular'
+  | 'New Releases'
+  | 'Card Games'
+  | 'Arcade'
+  | 'Board & Puzzle';
+
+export type SortOption = 'popular' | 'rating' | 'newest' | 'size' | 'name';
 
 export interface Game {
   id: string;
   slug: string;
   title: string;
-  gameType?: string;
   shortDescription: string;
   fullDescription: string;
-  category: GameCategory;
+  category: Exclude<GameCategory, 'All Games' | 'Popular' | 'New Releases'>;
   subCategory?: string;
-  icon: string;
-  bannerImage: string;
-  screenshots: string[];
   fileSize: string;
   version: string;
   rating: number;
   reviewCount: string;
-  downloads: string;
+  players: string;
   developer: string;
   updatedDate: string;
   minAndroid: string;
   packageName: string;
   isPopular?: boolean;
   isNew?: boolean;
-  isRummy?: boolean;
-  isDiwa?: boolean;
   isEditorsChoice?: boolean;
   isOffline?: boolean;
   tags: string[];
   features: string[];
   whatsNew?: string;
-  downloadUrl: string;
-  googlePlayUrl: string;
 }
 
 export interface FilterState {
   category: GameCategory;
-  searchQuery: string;
-  sortBy: 'popular' | 'rating' | 'newest' | 'size' | 'name';
+  sortBy: SortOption;
   offlineOnly: boolean;
   editorsChoiceOnly: boolean;
+  savedOnly: boolean;
 }
