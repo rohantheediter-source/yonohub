@@ -114,7 +114,7 @@ export const Hero: React.FC<HeroProps> = ({
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-extrabold tracking-tight leading-[1.1] text-white">
-              Browse &amp; download all your favorite mobile games
+              Browse &amp; download all your favorite yono games
             </h1>
 
             <p className="text-sm sm:text-base text-[#D7E4F3] max-w-xl leading-relaxed">
