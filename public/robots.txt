@@ -1,11 +1,9 @@
-# robots.txt for Yono Hub V2.0
+# robots.txt for YonoHub
 
 User-agent: *
 Allow: /
 
-# Googlebot specific rules
 User-agent: Googlebot
 Allow: /
 
-# Sitemap Location
-Sitemap: https://yonohub-v2-o.vercel.app/sitemap.xml
+Sitemap: https://yonohub.vercel.app/sitemap.xml

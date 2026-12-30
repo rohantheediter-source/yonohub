@@ -37,7 +37,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
                 About YonoHub
               </h2>
               <p className="text-xs font-medium text-[#64748B]">
-                Curated non-gambling mobile games directory
+                Mobile games directory &amp; app links
               </p>
             </div>
           </div>
@@ -55,18 +55,17 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
           <div className="space-y-1.5">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#0D9488]">Our Mission</h3>
             <p className="text-sm text-[#475569] leading-relaxed">
-              YonoHub delivers a clear, dependable catalog for discovering casual Android games
-              across arcade, card, board, and puzzle genres—free from betting links, wagering
-              promotions, and visual clutter.
+              YonoHub organizes Diwa, Rummy, Jaiho, Yono, and Spin mobile game listings with fast
+              search, clear category filters, local bookmarks, and direct app links.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="p-4 rounded-xl bg-[#E6F6F4] border border-[#B8E6E0] space-y-1.5">
               <ShieldCheck className="w-5 h-5 text-[#0D9488]" />
-              <h4 className="text-sm font-bold text-[#182438]">Gambling-Free</h4>
+              <h4 className="text-sm font-bold text-[#182438]">18+ Only</h4>
               <p className="text-xs text-[#475569] leading-relaxed">
-                Zero betting links, real-money wagering, or third-party referral redirects.
+                Intended for adult users. Please follow applicable local regulations.
               </p>
             </div>
 

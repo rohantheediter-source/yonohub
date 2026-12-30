@@ -38,12 +38,12 @@ export const Footer: React.FC<FooterProps> = ({
               </span>
             </div>
             <p className="text-sm text-[#475569] leading-relaxed max-w-xs">
-              An editorial directory of free-to-play mobile games organized across arcade, card,
-              board, and puzzle categories.
+              An organized mobile games directory featuring Diwa, Rummy, Jaiho, Yono, and Spin
+              collections in one clean interface.
             </p>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#B8E6E0] text-xs font-semibold text-[#0F766E]">
               <ShieldCheck className="w-3.5 h-3.5 text-[#0D9488]" />
-              <span>Gambling-Free Directory</span>
+              <span>18+ Responsible Play</span>
             </div>
           </div>
 
@@ -114,14 +114,14 @@ export const Footer: React.FC<FooterProps> = ({
           <div className="md:col-span-4 rounded-2xl bg-white border border-[#DCE4EE] p-5 shadow-[var(--shadow-card)] flex flex-col justify-between gap-4">
             <div className="space-y-1.5">
               <div className="text-xs font-bold uppercase tracking-wider text-[#0D9488]">
-                Editorial Standard
+                Directory Notice
               </div>
               <h4 className="text-sm font-extrabold text-[#182438]">
-                Only casual, non-gambling games
+                Quick links &amp; clean navigation
               </h4>
               <p className="text-xs text-[#475569] leading-relaxed">
-                Betting, real-money wagering, and affiliate download links are excluded. Know a
-                great casual title we should profile?
+                This directory links to third-party mobile apps for adults 18+. Please verify local
+                laws and play responsibly.
               </p>
             </div>
             <button

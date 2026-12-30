@@ -10,7 +10,7 @@ import {
   Flame,
   Sparkles,
   Spade,
-  Puzzle,
+  Crown,
   LayoutGrid,
   Plus,
 } from 'lucide-react';
@@ -38,12 +38,12 @@ function getCategoryIcon(category: GameCategory, className = 'w-4 h-4') {
       return <Flame className={className} />;
     case 'New Releases':
       return <Sparkles className={className} />;
-    case 'Card Games':
+    case 'Diwa':
+      return <Crown className={className} />;
+    case 'Rummy':
       return <Spade className={className} />;
-    case 'Arcade':
+    case 'Slots & Arcade':
       return <Gamepad2 className={className} />;
-    case 'Board & Puzzle':
-      return <Puzzle className={className} />;
     case 'All Games':
     default:
       return <LayoutGrid className={className} />;

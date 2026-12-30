@@ -72,7 +72,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                 Suggest a Game / Feedback
               </h3>
               <p className="text-xs font-medium text-[#64748B]">
-                Non-gambling titles, corrections, or general inquiries
+                Game listings, corrections, or general inquiries
               </p>
             </div>
           </div>

@@ -2,9 +2,9 @@ export type GameCategory =
   | 'All Games'
   | 'Popular'
   | 'New Releases'
-  | 'Card Games'
-  | 'Arcade'
-  | 'Board & Puzzle';
+  | 'Diwa'
+  | 'Rummy'
+  | 'Slots & Arcade';
 
 export type SortOption = 'popular' | 'rating' | 'newest' | 'size' | 'name';
 
@@ -14,8 +14,9 @@ export interface Game {
   title: string;
   shortDescription: string;
   fullDescription: string;
-  category: Exclude<GameCategory, 'All Games' | 'Popular' | 'New Releases'>;
+  category: 'Diwa' | 'Rummy' | 'Slots & Arcade';
   subCategory?: string;
+  icon: string;
   fileSize: string;
   version: string;
   rating: number;
@@ -25,6 +26,7 @@ export interface Game {
   updatedDate: string;
   minAndroid: string;
   packageName: string;
+  downloadUrl: string;
   isPopular?: boolean;
   isNew?: boolean;
   isEditorsChoice?: boolean;
@@ -37,7 +39,6 @@ export interface Game {
 export interface FilterState {
   category: GameCategory;
   sortBy: SortOption;
-  offlineOnly: boolean;
   editorsChoiceOnly: boolean;
   savedOnly: boolean;
 }

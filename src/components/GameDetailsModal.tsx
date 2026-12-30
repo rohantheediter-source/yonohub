@@ -10,9 +10,9 @@ import {
   CheckCircle2,
   ArrowLeft,
   Bookmark,
-  WifiOff,
   Users,
-  ShieldCheck,
+  Download,
+  ExternalLink,
   Award,
 } from 'lucide-react';
 import type { Game } from '../types/game';
@@ -63,7 +63,7 @@ export const GameDetailsModal: React.FC<GameDetailsModalProps> = ({
         offers: {
           '@type': 'Offer',
           price: '0',
-          priceCurrency: 'USD',
+          priceCurrency: 'INR',
         },
         aggregateRating: {
           '@type': 'AggregateRating',
@@ -71,9 +71,10 @@ export const GameDetailsModal: React.FC<GameDetailsModalProps> = ({
           ratingCount: parseInt(game.reviewCount.replace(/[^0-9]/g, ''), 10) * 1000 || 1000,
         },
         description: game.shortDescription,
+        downloadUrl: game.downloadUrl,
       });
     } else {
-      document.title = 'YonoHub — Casual Mobile Games Directory';
+      document.title = 'YonoHub — Mobile Games & Rummy APK Directory';
       const script = document.getElementById('game-jsonld');
       if (script) script.remove();
     }
@@ -177,7 +178,7 @@ export const GameDetailsModal: React.FC<GameDetailsModalProps> = ({
           {/* Header Card */}
           <div className="p-5 rounded-2xl bg-white border border-[#DCE4EE] shadow-[var(--shadow-card)] flex flex-col sm:flex-row sm:items-center justify-between gap-5">
             <div className="flex items-start sm:items-center gap-4 min-w-0">
-              <GameImage category={game.category} size="lg" />
+              <GameImage src={game.icon} alt={game.title} category={game.category} size="lg" />
               <div className="min-w-0 space-y-1.5">
                 <div className="flex items-center flex-wrap gap-2">
                   <h2
@@ -190,7 +191,7 @@ export const GameDetailsModal: React.FC<GameDetailsModalProps> = ({
                   {game.isEditorsChoice && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold">
                       <Award className="w-3 h-3 text-[#D97706]" />
-                      Editors&apos; Pick
+                      Top Pick
                     </span>
                   )}
                 </div>
@@ -198,7 +199,9 @@ export const GameDetailsModal: React.FC<GameDetailsModalProps> = ({
                 <div className="flex items-center flex-wrap gap-x-2 gap-y-1 text-xs sm:text-sm text-[#475569]">
                   <span className="font-bold text-[#182438]">{game.developer}</span>
                   <span className="text-[#CBD5E1]">·</span>
-                  <span className={`px-2 py-0.5 rounded-md border text-[11px] font-semibold ${theme.badgeClass}`}>
+                  <span
+                    className={`px-2 py-0.5 rounded-md border text-[11px] font-semibold ${theme.badgeClass}`}
+                  >
                     {game.category}
                   </span>
                   {game.subCategory && (
@@ -219,38 +222,30 @@ export const GameDetailsModal: React.FC<GameDetailsModalProps> = ({
                     <Users className="w-3.5 h-3.5 text-[#173B6C]" />
                     {game.players}
                   </span>
-                  {game.isOffline && (
-                    <span className="inline-flex items-center gap-1 text-[#0F766E] font-medium">
-                      <WifiOff className="w-3.5 h-3.5" />
-                      Offline Ready
-                    </span>
-                  )}
                 </div>
               </div>
             </div>
 
             <div className="flex sm:flex-col gap-2 flex-shrink-0">
-              <button
-                type="button"
-                onClick={() => onToggleSave(game)}
-                className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                  isSaved
-                    ? 'bg-[#0D9488] hover:bg-[#0F766E] text-white'
-                    : 'btn-navy'
-                }`}
+              <a
+                href={game.downloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg btn-navy text-sm font-semibold"
               >
-                <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
-                <span>{isSaved ? 'Saved' : 'Save Game'}</span>
-              </button>
+                <Download className="w-4 h-4" />
+                <span>Download APK</span>
+              </a>
 
-              <button
-                type="button"
-                onClick={handleShare}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#F4F6FA] hover:bg-[#EAF0F7] border border-[#DCE4EE] text-[#182438] text-sm font-semibold transition-colors cursor-pointer"
+              <a
+                href={game.downloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#F4F6FA] hover:bg-[#EAF0F7] border border-[#DCE4EE] text-[#182438] text-sm font-semibold transition-colors"
               >
-                <Share2 className="w-4 h-4 text-[#173B6C]" />
-                <span>Copy Link</span>
-              </button>
+                <ExternalLink className="w-4 h-4 text-[#0D9488]" />
+                <span>Open Link</span>
+              </a>
             </div>
           </div>
 
@@ -382,20 +377,19 @@ export const GameDetailsModal: React.FC<GameDetailsModalProps> = ({
           </div>
 
           {/* Info Note */}
-          <div className="p-3.5 rounded-xl bg-[#E6F6F4] border border-[#B8E6E0] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#182438]">
-            <span className="inline-flex items-center gap-2 font-semibold">
-              <ShieldCheck className="w-4 h-4 text-[#0D9488] flex-shrink-0" />
-              <span>Informational casual game listing · Zero betting or gambling links.</span>
+          <div className="p-3.5 rounded-xl bg-[#EBF1F8] border border-[#CFDCEB] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#182438]">
+            <span className="font-semibold">
+              Package identifier for {game.title} ({game.minAndroid})
             </span>
-            <code className="text-[11px] font-semibold text-[#173B6C] bg-white px-2 py-0.5 rounded border border-[#B8E6E0] self-start sm:self-auto">
+            <code className="text-[11px] font-semibold text-[#173B6C] bg-white px-2 py-0.5 rounded border border-[#CFDCEB] self-start sm:self-auto">
               {game.packageName}
             </code>
           </div>
 
-          {/* Related Titles */}
+          {/* Related Games */}
           {relatedGames.length > 0 && (
             <div className="space-y-3 pt-1">
-              <h3 className="text-sm font-extrabold text-[#182438]">Related Titles</h3>
+              <h3 className="text-sm font-extrabold text-[#182438]">Related Games</h3>
               <div className="grid grid-cols-1 gap-2.5">
                 {relatedGames.map((relGame) => (
                   <GameCard

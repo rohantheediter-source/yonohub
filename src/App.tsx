@@ -37,7 +37,6 @@ export function App() {
   const [filters, setFilters] = useState<FilterState>({
     category: 'All Games',
     sortBy: 'popular',
-    offlineOnly: false,
     editorsChoiceOnly: false,
     savedOnly: false,
   });
@@ -147,7 +146,6 @@ export function App() {
     setFilters({
       category: 'All Games',
       sortBy: 'popular',
-      offlineOnly: false,
       editorsChoiceOnly: false,
       savedOnly: false,
     });
@@ -175,20 +173,15 @@ export function App() {
       'All Games': GAMES_DATA.length,
       Popular: GAMES_DATA.filter((g) => g.isPopular).length,
       'New Releases': GAMES_DATA.filter((g) => g.isNew).length,
-      'Card Games': GAMES_DATA.filter((g) => g.category === 'Card Games').length,
-      Arcade: GAMES_DATA.filter((g) => g.category === 'Arcade').length,
-      'Board & Puzzle': GAMES_DATA.filter((g) => g.category === 'Board & Puzzle').length,
+      Diwa: GAMES_DATA.filter((g) => g.category === 'Diwa').length,
+      Rummy: GAMES_DATA.filter((g) => g.category === 'Rummy').length,
+      'Slots & Arcade': GAMES_DATA.filter((g) => g.category === 'Slots & Arcade').length,
     }),
     []
   );
 
-  const offlineGamesCount = useMemo(
-    () => GAMES_DATA.filter((g) => g.isOffline).length,
-    []
-  );
-
   const editorsHighlights = useMemo(
-    () => GAMES_DATA.filter((g) => g.isEditorsChoice).slice(0, 3),
+    () => GAMES_DATA.filter((g) => g.isEditorsChoice && g.icon).slice(0, 3),
     []
   );
 
@@ -196,7 +189,6 @@ export function App() {
     searchQuery.trim().length > 0 ||
     filters.category !== 'All Games' ||
     filters.sortBy !== 'popular' ||
-    filters.offlineOnly ||
     filters.editorsChoiceOnly ||
     filters.savedOnly;
 
@@ -224,7 +216,6 @@ export function App() {
         if (game.category !== filters.category) return false;
       }
 
-      if (filters.offlineOnly && !game.isOffline) return false;
       if (filters.editorsChoiceOnly && !game.isEditorsChoice) return false;
 
       return true;
@@ -278,7 +269,6 @@ export function App() {
           onSelectGame={openGameDetails}
           onScrollToGames={scrollToGames}
           totalGamesCount={GAMES_DATA.length}
-          offlineGamesCount={offlineGamesCount}
           searchInputRef={searchInputRef}
         />
 
@@ -315,7 +305,7 @@ export function App() {
                     <span>Editors&apos; Highlights</span>
                   </div>
                   <h2 className="text-lg sm:text-xl font-extrabold text-[#182438] tracking-tight">
-                    Standout casual titles worth saving
+                    Standout picks worth saving
                   </h2>
                 </div>
                 <button
@@ -340,7 +330,7 @@ export function App() {
                     className="pro-card group text-left rounded-2xl bg-white border border-[#DCE4EE] hover:border-[#173B6C]/40 p-5 flex flex-col gap-3 cursor-pointer"
                   >
                     <div className="flex items-center justify-between gap-3">
-                      <GameImage category={game.category} size="md" />
+                      <GameImage src={game.icon} alt={game.title} category={game.category} size="md" />
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FEF6E6] border border-[#F5DFB0] text-xs font-bold text-[#92400E]">
                         <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]" />
                         {game.rating.toFixed(1)}

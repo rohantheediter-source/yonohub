@@ -80,17 +80,18 @@ export const LegalModal: React.FC<LegalModalProps> = ({ type, onClose }) => {
           ) : (
             <>
               <div className="p-4 rounded-xl bg-white border border-[#DCE4EE]">
-                <h4 className="font-bold text-[#182438] mb-1">1. Informational Directory</h4>
+                <h4 className="font-bold text-[#182438] mb-1">1. Directory Platform</h4>
                 <p>
-                  YonoHub provides an organized directory of casual, non-gambling game profiles
-                  for discovery and reference purposes only.
+                  YonoHub provides an organized index of third-party mobile game apps with direct
+                  outbound links for discovery and download.
                 </p>
               </div>
               <div className="p-4 rounded-xl bg-white border border-[#DCE4EE]">
-                <h4 className="font-bold text-[#182438] mb-1">2. No Betting or Wagering</h4>
+                <h4 className="font-bold text-[#182438] mb-1">2. 18+ Responsible Use</h4>
                 <p>
-                  Real-money gambling, betting links, and affiliate promotions are not hosted or
-                  promoted on this website.
+                  Some linked apps may involve real-money games of skill or chance. This website
+                  is intended for users aged 18+ and does not guarantee any outcomes. Users are
+                  responsible for complying with local laws.
                 </p>
               </div>
               <div className="p-4 rounded-xl bg-white border border-[#DCE4EE]">

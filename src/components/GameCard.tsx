@@ -1,5 +1,5 @@
 import React from 'react';
-import { Star, HardDrive, Bookmark, ArrowRight, WifiOff, Award } from 'lucide-react';
+import { Star, HardDrive, Bookmark, Download, Award } from 'lucide-react';
 import type { Game } from '../types/game';
 import { getGameTheme } from '../utils/categoryTheme';
 import { GameImage } from './GameImage';
@@ -28,7 +28,7 @@ export const GameCard: React.FC<GameCardProps> = ({
         onClick={() => onSelect(game)}
         className="pro-card group flex flex-row items-center gap-3.5 sm:gap-4 p-4 rounded-xl bg-white border border-[#DCE4EE] hover:border-[#0D9488]/60 cursor-pointer"
       >
-        <GameImage category={game.category} size="md" />
+        <GameImage src={game.icon} alt={game.title} category={game.category} size="md" />
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center flex-wrap gap-2 mb-0.5">
@@ -64,12 +64,6 @@ export const GameCard: React.FC<GameCardProps> = ({
               {game.fileSize}
             </span>
             <span className="hidden sm:inline">{game.version}</span>
-            {game.isOffline && (
-              <span className="hidden lg:inline-flex items-center gap-1 text-[#0F766E] font-medium">
-                <WifiOff className="w-3 h-3" />
-                Offline
-              </span>
-            )}
           </div>
         </div>
 
@@ -90,17 +84,17 @@ export const GameCard: React.FC<GameCardProps> = ({
             <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
           </button>
 
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelect(game);
-            }}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg btn-navy text-xs font-semibold cursor-pointer"
+          <a
+            href={game.downloadUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            aria-label={`Download ${game.title}`}
+            className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg btn-navy text-xs font-semibold"
           >
-            <span>View Details</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+            <Download className="w-3.5 h-3.5" />
+            <span className="hidden xs:inline">Download</span>
+          </a>
         </div>
       </article>
     );
@@ -112,10 +106,10 @@ export const GameCard: React.FC<GameCardProps> = ({
       onClick={() => onSelect(game)}
       className="pro-card group flex flex-col p-5 rounded-2xl bg-white border border-[#DCE4EE] hover:border-[#0D9488]/60 cursor-pointer h-full"
     >
-      {/* Top Row: Icon + Rating Pill */}
+      {/* Top Row: Real Logo + Rating Pill */}
       <div className="flex items-start justify-between gap-3 mb-4">
         <div className="flex items-center gap-3 min-w-0">
-          <GameImage category={game.category} size="md" />
+          <GameImage src={game.icon} alt={game.title} category={game.category} size="md" />
           <div className="min-w-0">
             <h3 className="text-[15px] sm:text-base font-bold text-[#182438] group-hover:text-[#173B6C] transition-colors truncate leading-snug">
               {game.title}
@@ -156,17 +150,12 @@ export const GameCard: React.FC<GameCardProps> = ({
           </span>
         )}
 
-        {game.isOffline && (
-          <span className="inline-flex items-center gap-1 text-[#64748B] font-medium ml-auto">
-            <WifiOff className="w-3 h-3 text-[#0D9488]" />
-            Offline
-          </span>
-        )}
+        <span className="ml-auto text-[#64748B] font-medium">{game.players}</span>
       </div>
 
       {/* Footer: Specs & Actions */}
       <div className="pt-3.5 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5 text-xs font-medium text-[#64748B]">
+        <div className="flex items-center gap-2 text-xs font-medium text-[#64748B]">
           <span className="inline-flex items-center gap-1">
             <HardDrive className="w-3.5 h-3.5 text-[#173B6C]" />
             {game.fileSize}
@@ -192,17 +181,17 @@ export const GameCard: React.FC<GameCardProps> = ({
             <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}`} />
           </button>
 
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelect(game);
-            }}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#173B6C] group-hover:bg-[#0D9488] text-white text-xs font-semibold transition-colors cursor-pointer"
+          <a
+            href={game.downloadUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            aria-label={`Download ${game.title}`}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#173B6C] hover:bg-[#0D9488] text-white text-xs font-semibold transition-colors"
           >
-            <span>Details</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+            <Download className="w-3.5 h-3.5" />
+            <span>Download</span>
+          </a>
         </div>
       </div>
     </article>

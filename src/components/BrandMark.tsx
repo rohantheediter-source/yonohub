@@ -1,5 +1,4 @@
 import React from 'react';
-import { Gamepad2 } from 'lucide-react';
 
 interface BrandMarkProps {
   size?: 'sm' | 'md' | 'lg';
@@ -7,20 +6,17 @@ interface BrandMarkProps {
 
 export const BrandMark: React.FC<BrandMarkProps> = ({ size = 'md' }) => {
   const containerSize =
-    size === 'sm'
-      ? 'w-8 h-8 rounded-lg'
-      : size === 'lg'
-      ? 'w-11 h-11 rounded-xl'
-      : 'w-9 h-9 rounded-xl';
-  const iconSize = size === 'sm' ? 'w-4 h-4' : size === 'lg' ? 'w-5 h-5' : 'w-5 h-5';
+    size === 'sm' ? 'w-8 h-8' : size === 'lg' ? 'w-12 h-12' : 'w-10 h-10';
 
   return (
     <div
-      className={`${containerSize} relative bg-[#173B6C] text-white flex items-center justify-center shadow-sm flex-shrink-0`}
-      aria-hidden="true"
+      className={`${containerSize} relative rounded-full overflow-hidden flex-shrink-0 bg-white ring-1 ring-[#DCE4EE] shadow-sm`}
     >
-      <Gamepad2 className={`${iconSize} stroke-[2]`} />
-      <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#0D9488] ring-2 ring-white" />
+      <img
+        src="/yono-app-hub-logo.jpg"
+        alt="Yono App Hub logo"
+        className="w-full h-full object-cover"
+      />
     </div>
   );
 };

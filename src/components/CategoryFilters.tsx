@@ -2,14 +2,13 @@ import React from 'react';
 import {
   SlidersHorizontal,
   RotateCcw,
-  WifiOff,
   Award,
   Bookmark,
   Gamepad2,
   Flame,
   Sparkles,
   Spade,
-  Puzzle,
+  Crown,
   LayoutGrid,
 } from 'lucide-react';
 import type { GameCategory, FilterState, SortOption } from '../types/game';
@@ -32,12 +31,12 @@ function renderCategoryIcon(category: GameCategory) {
       return <Flame className="w-4 h-4" />;
     case 'New Releases':
       return <Sparkles className="w-4 h-4" />;
-    case 'Card Games':
+    case 'Diwa':
+      return <Crown className="w-4 h-4" />;
+    case 'Rummy':
       return <Spade className="w-4 h-4" />;
-    case 'Arcade':
+    case 'Slots & Arcade':
       return <Gamepad2 className="w-4 h-4" />;
-    case 'Board & Puzzle':
-      return <Puzzle className="w-4 h-4" />;
     case 'All Games':
     default:
       return <LayoutGrid className="w-4 h-4" />;
@@ -61,7 +60,7 @@ export const CategoryFilters: React.FC<CategoryFiltersProps> = ({
             Explore Categories
           </h2>
           <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">
-            Choose a collection to filter the directory
+            Choose a collection to filter the catalog
           </p>
         </div>
         <span className="text-xs font-semibold text-[#173B6C] bg-[#EBF1F8] border border-[#CFDCEB] px-2.5 py-1 rounded-full">
@@ -127,19 +126,6 @@ export const CategoryFilters: React.FC<CategoryFiltersProps> = ({
         <div className="flex items-center flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => onUpdateFilters({ offlineOnly: !filters.offlineOnly })}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-              filters.offlineOnly
-                ? 'bg-[#0D9488] text-white border-[#0D9488]'
-                : 'bg-[#F4F6FA] text-[#182438] border-[#DCE4EE] hover:bg-[#E6F6F4] hover:border-[#B8E6E0] hover:text-[#0F766E]'
-            }`}
-          >
-            <WifiOff className="w-3.5 h-3.5" />
-            <span>Offline Ready</span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => onUpdateFilters({ editorsChoiceOnly: !filters.editorsChoiceOnly })}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
               filters.editorsChoiceOnly
@@ -148,7 +134,7 @@ export const CategoryFilters: React.FC<CategoryFiltersProps> = ({
             }`}
           >
             <Award className="w-3.5 h-3.5" />
-            <span>Editors&apos; Pick</span>
+            <span>Top Picks</span>
           </button>
 
           <button

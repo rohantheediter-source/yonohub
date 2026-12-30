@@ -4,10 +4,10 @@ import {
   X,
   ArrowRight,
   Star,
-  ShieldCheck,
-  WifiOff,
   Layers,
   Award,
+  Download,
+  Gamepad2,
 } from 'lucide-react';
 import type { Game } from '../types/game';
 import { GameImage } from './GameImage';
@@ -20,11 +20,10 @@ interface HeroProps {
   onSelectGame: (game: Game) => void;
   onScrollToGames: () => void;
   totalGamesCount: number;
-  offlineGamesCount: number;
   searchInputRef?: React.RefObject<HTMLInputElement | null>;
 }
 
-const POPULAR_SEARCHES = ['Arcade', 'Ludo', 'Solitaire', 'Puzzle', 'Offline'];
+const POPULAR_SEARCHES = ['Diwa', 'Rummy', 'Jaiho', 'Yono', 'Slots'];
 
 export const Hero: React.FC<HeroProps> = ({
   searchQuery,
@@ -34,7 +33,6 @@ export const Hero: React.FC<HeroProps> = ({
   onSelectGame,
   onScrollToGames,
   totalGamesCount,
-  offlineGamesCount,
   searchInputRef,
 }) => {
   const [isFocused, setIsFocused] = useState(false);
@@ -47,7 +45,7 @@ export const Hero: React.FC<HeroProps> = ({
       ? (games.reduce((sum, g) => sum + g.rating, 0) / games.length).toFixed(1)
       : '0.0';
 
-  const topPick = games.find((g) => g.isEditorsChoice && g.rating >= 4.8) ?? games[0];
+  const topPick = games.find((g) => g.isEditorsChoice && g.icon) ?? games[0];
 
   const suggestions =
     searchQuery.trim().length > 0
@@ -61,7 +59,7 @@ export const Hero: React.FC<HeroProps> = ({
               g.tags.some((t) => t.toLowerCase().includes(q))
             );
           })
-          .slice(0, 5)
+          .slice(0, 6)
       : [];
 
   useEffect(() => {
@@ -108,20 +106,20 @@ export const Hero: React.FC<HeroProps> = ({
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-11 sm:py-14 lg:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* Left Column: Editorial Heading + Search Bar */}
+          {/* Left Column: Heading + Search Bar */}
           <div className="lg:col-span-7 space-y-5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/12 border border-white/20 text-[11px] font-bold uppercase tracking-[0.08em] text-[#E6F6F4]">
               <span className="w-2 h-2 rounded-full bg-[#F59E0B]" />
-              <span>Curated Non-Gambling Game Directory</span>
+              <span>YonoHub Mobile Game Directory</span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-extrabold tracking-tight leading-[1.1] text-white">
-              Discover dependable, casual mobile games in one calm place
+              Browse &amp; download all your favorite mobile games
             </h1>
 
             <p className="text-sm sm:text-base text-[#D7E4F3] max-w-xl leading-relaxed">
-              Browse reviewed arcade, card, board, and puzzle listings with transparent details,
-              fast filtering, and local bookmarks—completely free of betting and wagering links.
+              Explore Diwa, Rummy, Jaiho, Yono, and Spin collections in one fast, organized
+              catalog with direct links and instant search.
             </p>
 
             {/* Elevated Search Bar */}
@@ -138,7 +136,7 @@ export const Hero: React.FC<HeroProps> = ({
                   value={searchQuery}
                   onChange={(e) => onSearchChange(e.target.value)}
                   onFocus={() => setIsFocused(true)}
-                  placeholder="Search by title, genre, developer, or tag..."
+                  placeholder="Search games by name, series, or category..."
                   aria-label="Search games"
                   className="w-full bg-transparent text-sm sm:text-[15px] text-[#182438] placeholder-[#64748B] focus:outline-none py-2"
                 />
@@ -171,7 +169,7 @@ export const Hero: React.FC<HeroProps> = ({
               {isFocused && searchQuery.trim().length > 0 && (
                 <div className="absolute top-full left-0 right-0 mt-2 rounded-xl bg-white border border-[#DCE4EE] shadow-[var(--shadow-elevated)] z-30 overflow-hidden animate-modal-in">
                   <div className="px-4 py-2 text-[11px] font-bold text-[#64748B] uppercase tracking-wider bg-[#F4F6FA] border-b border-[#DCE4EE]">
-                    Matching Titles ({suggestions.length})
+                    Matching Games ({suggestions.length})
                   </div>
 
                   {suggestions.length > 0 ? (
@@ -187,7 +185,12 @@ export const Hero: React.FC<HeroProps> = ({
                             className="w-full flex items-center justify-between gap-3 px-4 py-3 hover:bg-[#F4F6FA] transition-colors text-left cursor-pointer group"
                           >
                             <div className="flex items-center gap-3 min-w-0">
-                              <GameImage category={game.category} size="sm" />
+                              <GameImage
+                                src={game.icon}
+                                alt={game.title}
+                                category={game.category}
+                                size="sm"
+                              />
                               <div className="min-w-0">
                                 <div className="text-sm font-bold text-[#182438] group-hover:text-[#173B6C] truncate">
                                   {game.title}
@@ -215,7 +218,7 @@ export const Hero: React.FC<HeroProps> = ({
               )}
             </div>
 
-            {/* Quiet Popular Search Links */}
+            {/* Popular Search Links */}
             <div className="flex items-center flex-wrap gap-x-2 gap-y-2 text-xs">
               <span className="text-[#CBD8E8] font-medium mr-1">Popular:</span>
               {POPULAR_SEARCHES.map((term) => (
@@ -234,7 +237,7 @@ export const Hero: React.FC<HeroProps> = ({
             </div>
           </div>
 
-          {/* Right Column: Directory Snapshot 2x2 Panel + Featured Pick */}
+          {/* Right Column: Snapshot 2x2 Panel + Featured Pick */}
           <div className="lg:col-span-5 space-y-3.5">
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 p-4">
@@ -242,15 +245,13 @@ export const Hero: React.FC<HeroProps> = ({
                 <div className="text-2xl font-extrabold text-white leading-none">
                   {totalGamesCount}
                 </div>
-                <div className="text-xs text-[#D7E4F3] mt-1 font-medium">Curated Titles</div>
+                <div className="text-xs text-[#D7E4F3] mt-1 font-medium">Total Games</div>
               </div>
 
               <div className="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 p-4">
-                <WifiOff className="w-4 h-4 text-[#5EEAD4] mb-2" />
-                <div className="text-2xl font-extrabold text-white leading-none">
-                  {offlineGamesCount}
-                </div>
-                <div className="text-xs text-[#D7E4F3] mt-1 font-medium">Offline Ready</div>
+                <Gamepad2 className="w-4 h-4 text-[#5EEAD4] mb-2" />
+                <div className="text-2xl font-extrabold text-white leading-none">3</div>
+                <div className="text-xs text-[#D7E4F3] mt-1 font-medium">Main Categories</div>
               </div>
 
               <div className="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 p-4">
@@ -260,9 +261,11 @@ export const Hero: React.FC<HeroProps> = ({
               </div>
 
               <div className="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 p-4">
-                <ShieldCheck className="w-4 h-4 text-[#5EEAD4] mb-2" />
-                <div className="text-2xl font-extrabold text-white leading-none">0</div>
-                <div className="text-xs text-[#D7E4F3] mt-1 font-medium">Gambling Links</div>
+                <Download className="w-4 h-4 text-[#5EEAD4] mb-2" />
+                <div className="text-2xl font-extrabold text-white leading-none">
+                  {totalGamesCount}
+                </div>
+                <div className="text-xs text-[#D7E4F3] mt-1 font-medium">Direct Links</div>
               </div>
             </div>
 
@@ -272,17 +275,22 @@ export const Hero: React.FC<HeroProps> = ({
                 onClick={() => onSelectGame(topPick)}
                 className="group w-full text-left rounded-xl bg-white p-4 shadow-xl shadow-[#0F2A4E]/25 border border-white/40 hover:border-[#F59E0B] transition-all cursor-pointer flex items-center gap-3.5"
               >
-                <GameImage category={topPick.category} size="md" />
+                <GameImage
+                  src={topPick.icon}
+                  alt={topPick.title}
+                  category={topPick.category}
+                  size="md"
+                />
                 <div className="flex-1 min-w-0">
                   <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#B45309] mb-0.5">
                     <Award className="w-3 h-3 text-[#F59E0B]" />
-                    <span>Featured Editors&apos; Pick</span>
+                    <span>Featured Pick</span>
                   </div>
                   <div className="text-sm font-extrabold text-[#182438] group-hover:text-[#173B6C] truncate">
                     {topPick.title}
                   </div>
                   <div className="text-xs text-[#64748B] truncate mt-0.5">
-                    {topPick.developer} · {topPick.fileSize}
+                    {topPick.category} · {topPick.fileSize}
                   </div>
                 </div>
                 <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#F4F6FA] group-hover:bg-[#173B6C] text-[#173B6C] group-hover:text-white transition-colors flex-shrink-0">
