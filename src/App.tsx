@@ -1,13 +1,12 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Award, ArrowRight, Star } from 'lucide-react';
-import { Header } from './components/Header';
+import { Header, type NavSection } from './components/Header';
 import { CategoryFilters } from './components/CategoryFilters';
 import { GameList } from './components/GameList';
 import { GameImage } from './components/GameImage';
+import { InfoModal, type InfoModalType } from './components/InfoModal';
 import { GameDetailsModal } from './components/GameDetailsModal';
-import { AboutModal } from './components/AboutModal';
 import { ContactModal } from './components/ContactModal';
-import { LegalModal } from './components/LegalModal';
 import { Toast } from './components/Toast';
 import { Footer } from './components/Footer';
 
@@ -40,11 +39,11 @@ export function App() {
     savedOnly: false,
   });
 
+  const [activeSection, setActiveSection] = useState<NavSection>('home');
+  const [infoModal, setInfoModal] = useState<InfoModalType>(null);
   const [savedIds, setSavedIds] = useState<Set<string>>(() => loadSavedIds());
   const [selectedGame, setSelectedGame] = useState<Game | null>(null);
-  const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
-  const [legalType, setLegalType] = useState<'privacy' | 'terms' | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const toastTimerRef = useRef<number | null>(null);
@@ -126,18 +125,55 @@ export function App() {
     }
   }, []);
 
-  const scrollToGames = useCallback(() => {
-    const el = document.getElementById('games-section');
+  const scrollToElement = useCallback((id: string) => {
+    const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }, []);
 
+  const scrollToGames = useCallback(() => {
+    scrollToElement('games-section');
+  }, [scrollToElement]);
+
+  const handleNavigate = useCallback(
+    (section: NavSection) => {
+      if (section === 'about' || section === 'contact' || section === 'privacy') {
+        setInfoModal(section);
+        return;
+      }
+      setInfoModal(null);
+      setActiveSection(section);
+      if (section === 'home') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (section === 'games') {
+        scrollToElement('games-section');
+      }
+    },
+    [scrollToElement]
+  );
+
+  // Track Home vs Games while scrolling (About/Contact/Privacy open in popups)
+  useEffect(() => {
+    const handleScroll = () => {
+      setActiveSection(window.scrollY < 220 ? 'home' : 'games');
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   const handleOpenSearch = useCallback(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setActiveSection('games');
+    const el = document.getElementById('games-filter-bar');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     window.setTimeout(() => {
       searchInputRef.current?.focus();
-    }, 150);
+    }, 180);
   }, []);
 
   const handleResetFilters = useCallback(() => {
@@ -150,11 +186,6 @@ export function App() {
     });
   }, []);
 
-  const handleResetHome = useCallback(() => {
-    handleResetFilters();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [handleResetFilters]);
-
   const handleSelectCategory = useCallback((cat: GameCategory) => {
     setFilters((prev) => ({ ...prev, category: cat, savedOnly: false }));
   }, []);
@@ -165,7 +196,9 @@ export function App() {
 
   const handleToggleSavedOnly = useCallback(() => {
     setFilters((prev) => ({ ...prev, savedOnly: !prev.savedOnly }));
-  }, []);
+    scrollToElement('games-section');
+    setActiveSection('games');
+  }, [scrollToElement]);
 
   const categoryCounts = useMemo<Record<GameCategory, number>>(
     () => ({
@@ -247,21 +280,18 @@ export function App() {
   return (
     <div className="min-h-screen flex flex-col text-[#0F2A18] selection:bg-[#1FE04A]/35 selection:text-[#053B14]">
       <Header
-        currentCategory={filters.category}
+        activeSection={infoModal ?? activeSection}
         savedCount={savedIds.size}
         savedOnly={filters.savedOnly}
-        onSelectCategory={handleSelectCategory}
+        onNavigate={handleNavigate}
         onToggleSavedOnly={handleToggleSavedOnly}
-        onOpenAbout={() => setIsAboutOpen(true)}
-        onOpenContact={() => setIsContactOpen(true)}
+        onOpenContactModal={() => setIsContactOpen(true)}
         onOpenSearch={handleOpenSearch}
-        onScrollToGames={scrollToGames}
-        onResetHome={handleResetHome}
       />
 
       <main className="flex-1 w-full">
         {/* Hero Banner + Filter Bar + Catalog */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-9 sm:pt-6 sm:pb-11 space-y-6">
+        <div id="home-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-9 sm:pt-6 sm:pb-11 space-y-6">
           <section
             aria-label="Hero banner"
             className="w-full h-[180px] sm:h-[260px] lg:h-[360px] rounded-2xl overflow-hidden border border-[#BFE3C8] shadow-[0_12px_30px_-10px_rgba(11,107,42,0.22),0_0_16px_rgba(31,224,74,0.18)] bg-white"
@@ -275,19 +305,21 @@ export function App() {
             />
           </section>
 
-          <CategoryFilters
-            filters={filters}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            onClearSearch={() => setSearchQuery('')}
-            onSelectCategory={handleSelectCategory}
-            onUpdateFilters={handleUpdateFilters}
-            onResetFilters={handleResetFilters}
-            categoryCounts={categoryCounts}
-            savedCount={savedIds.size}
-            hasActiveFilters={hasActiveFilters}
-            searchInputRef={searchInputRef}
-          />
+          <div id="games-filter-bar" className="scroll-mt-20">
+            <CategoryFilters
+              filters={filters}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              onClearSearch={() => setSearchQuery('')}
+              onSelectCategory={handleSelectCategory}
+              onUpdateFilters={handleUpdateFilters}
+              onResetFilters={handleResetFilters}
+              categoryCounts={categoryCounts}
+              savedCount={savedIds.size}
+              hasActiveFilters={hasActiveFilters}
+              searchInputRef={searchInputRef}
+            />
+          </div>
 
           <GameList
             games={filteredGames}
@@ -362,14 +394,20 @@ export function App() {
       </main>
 
       <Footer
-        onOpenAbout={() => setIsAboutOpen(true)}
-        onOpenContact={() => setIsContactOpen(true)}
-        onOpenPrivacy={() => setLegalType('privacy')}
-        onOpenTerms={() => setLegalType('terms')}
+        onOpenAbout={() => setInfoModal('about')}
+        onOpenContact={() => setInfoModal('contact')}
+        onOpenPrivacy={() => setInfoModal('privacy')}
+        onOpenTerms={() => setInfoModal('privacy')}
         onSelectCategory={(cat) => {
           handleSelectCategory(cat);
           scrollToGames();
         }}
+      />
+
+      <InfoModal
+        type={infoModal}
+        onClose={() => setInfoModal(null)}
+        onOpenFeedback={() => setIsContactOpen(true)}
       />
 
       <GameDetailsModal
@@ -384,15 +422,11 @@ export function App() {
         onShowToast={showToast}
       />
 
-      <AboutModal isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
-
       <ContactModal
         isOpen={isContactOpen}
         onClose={() => setIsContactOpen(false)}
         onShowToast={showToast}
       />
-
-      <LegalModal type={legalType} onClose={() => setLegalType(null)} />
 
       <Toast message={toastMessage} />
     </div>
