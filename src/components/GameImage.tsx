@@ -26,7 +26,7 @@ export const GameImage: React.FC<GameImageProps> = ({ src, alt, category, size =
   if (src && !failed) {
     return (
       <div
-        className={`${boxSize} overflow-hidden flex-shrink-0 border border-[#DCE4EE] bg-[#F4F6FA] shadow-xs`}
+        className={`${boxSize} overflow-hidden flex-shrink-0 border border-[#BFE3C8] bg-[#F2F7F3] shadow-xs`}
       >
         <img
           src={src}

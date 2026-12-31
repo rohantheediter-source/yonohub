@@ -10,7 +10,7 @@ export const BrandMark: React.FC<BrandMarkProps> = ({ size = 'md' }) => {
 
   return (
     <div
-      className={`${containerSize} relative rounded-full overflow-hidden flex-shrink-0 bg-white ring-1 ring-[#DCE4EE] shadow-sm`}
+      className={`${containerSize} relative rounded-full overflow-hidden flex-shrink-0 bg-white ring-2 ring-[#1FE04A]/70 shadow-[0_0_12px_rgba(31,224,74,0.35)]`}
     >
       <img
         src="/yono-app-hub-logo.jpg"

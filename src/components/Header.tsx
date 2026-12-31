@@ -83,7 +83,7 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-[#DCE4EE]">
+    <header className="sticky top-0 z-40 w-full bg-gradient-to-r from-[#053B14] to-[#0B6B2A] border-b border-[#1FE04A]/35 shadow-[0_6px_22px_-8px_rgba(5,59,20,0.45)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Brand + Left Divider */}
@@ -91,14 +91,14 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={onResetHome}
-              className="flex items-center gap-2.5 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#173B6C] rounded-lg pr-1"
+              className="flex items-center gap-2.5 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FE04A] rounded-lg pr-1"
             >
               <BrandMark size="md" />
               <div className="flex flex-col text-left leading-none">
-                <span className="text-[17px] font-extrabold tracking-tight text-[#182438]">
-                  Yono<span className="text-[#0D9488]">Hub</span>
+                <span className="text-[17px] font-extrabold tracking-tight text-white">
+                  Yono<span className="text-[#2BFF5A]">Hub</span>
                 </span>
-                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B] mt-0.5 hidden sm:block">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#BFE3C8] mt-0.5 hidden sm:block">
                   Game Directory
                 </span>
               </div>
@@ -109,7 +109,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={onResetHome}
-                className="relative h-full px-3 text-sm font-semibold text-[#475569] hover:text-[#173B6C] transition-colors cursor-pointer"
+                className="relative h-full px-3 text-sm font-semibold text-white/90 hover:text-[#2BFF5A] transition-colors cursor-pointer"
               >
                 Home
               </button>
@@ -122,13 +122,13 @@ export const Header: React.FC<HeaderProps> = ({
                 }}
                 className={`relative h-full px-3 text-sm font-semibold transition-colors cursor-pointer flex items-center ${
                   currentCategory === 'All Games' && !savedOnly
-                    ? 'text-[#173B6C]'
-                    : 'text-[#475569] hover:text-[#173B6C]'
+                    ? 'text-[#2BFF5A]'
+                    : 'text-white/90 hover:text-[#2BFF5A]'
                 }`}
               >
                 <span>Catalog</span>
                 {currentCategory === 'All Games' && !savedOnly && (
-                  <span className="absolute bottom-0 left-3 right-3 h-[2.5px] rounded-t bg-[#0D9488]" />
+                  <span className="absolute bottom-0 left-3 right-3 h-[2.5px] rounded-t bg-[#1FE04A] shadow-[0_0_8px_rgba(31,224,74,0.8)]" />
                 )}
               </button>
 
@@ -140,8 +140,8 @@ export const Header: React.FC<HeaderProps> = ({
                   aria-expanded={categoriesOpen}
                   className={`flex items-center gap-1 h-full px-3 text-sm font-semibold transition-colors cursor-pointer ${
                     categoriesOpen
-                      ? 'text-[#173B6C]'
-                      : 'text-[#475569] hover:text-[#173B6C]'
+                      ? 'text-[#2BFF5A]'
+                      : 'text-white/90 hover:text-[#2BFF5A]'
                   }`}
                 >
                   <span>Categories</span>
@@ -151,8 +151,8 @@ export const Header: React.FC<HeaderProps> = ({
                 </button>
 
                 {categoriesOpen && (
-                  <div className="absolute top-full left-0 mt-1.5 w-64 rounded-xl bg-white border border-[#DCE4EE] shadow-[var(--shadow-elevated)] p-2 z-30 animate-modal-in">
-                    <div className="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                  <div className="absolute top-full left-0 mt-1.5 w-64 rounded-xl bg-white border border-[#BFE3C8] shadow-[var(--shadow-elevated)] p-2 z-30 animate-modal-in">
+                    <div className="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#4C6B58]">
                       Browse Genres
                     </div>
                     <div className="space-y-0.5">
@@ -170,8 +170,8 @@ export const Header: React.FC<HeaderProps> = ({
                             }}
                             className={`flex items-center gap-2.5 w-full px-2.5 py-2 text-sm rounded-lg text-left transition-colors cursor-pointer ${
                               active
-                                ? `${theme.surfaceBg} text-[#173B6C] font-bold`
-                                : 'text-[#475569] hover:bg-[#F4F6FA] hover:text-[#182438]'
+                                ? `${theme.surfaceBg} text-[#053B14] font-bold`
+                                : 'text-[#0F2A18] hover:bg-[#F2F7F3] hover:text-[#0B6B2A]'
                             }`}
                           >
                             <span
@@ -181,7 +181,7 @@ export const Header: React.FC<HeaderProps> = ({
                             </span>
                             <div className="flex-1 min-w-0">
                               <div className="leading-tight truncate">{cat}</div>
-                              <div className="text-[11px] font-normal text-[#64748B] truncate">
+                              <div className="text-[11px] font-normal text-[#4C6B58] truncate">
                                 {theme.subtitle}
                               </div>
                             </div>
@@ -196,7 +196,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={onOpenAbout}
-                className="relative h-full px-3 text-sm font-semibold text-[#475569] hover:text-[#173B6C] transition-colors cursor-pointer"
+                className="relative h-full px-3 text-sm font-semibold text-white/90 hover:text-[#2BFF5A] transition-colors cursor-pointer"
               >
                 About
               </button>
@@ -209,11 +209,11 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={onOpenSearch}
               aria-label="Search games"
-              className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg bg-[#F4F6FA] hover:bg-[#EAF0F7] border border-[#DCE4EE] text-[#475569] hover:text-[#182438] text-xs font-medium transition-colors cursor-pointer"
+              className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg bg-[#053B14]/65 hover:bg-[#053B14] border border-[#1FE04A]/35 hover:border-[#1FE04A] text-white/90 hover:text-[#2BFF5A] text-xs font-medium transition-all cursor-pointer"
             >
-              <Search className="w-3.5 h-3.5 text-[#173B6C]" />
+              <Search className="w-3.5 h-3.5 text-[#2BFF5A]" />
               <span className="hidden lg:inline pr-3">Search catalog...</span>
-              <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[10px] font-semibold text-[#475569] bg-white border border-[#DCE4EE] rounded">
+              <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[10px] font-semibold text-[#053B14] bg-[#1FE04A] rounded">
                 /
               </kbd>
             </button>
@@ -225,17 +225,17 @@ export const Header: React.FC<HeaderProps> = ({
                 onScrollToGames();
               }}
               aria-label={`Saved games (${savedCount})`}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${
                 savedOnly
-                  ? 'bg-[#0D9488] border-[#0D9488] text-white'
-                  : 'bg-white border-[#DCE4EE] text-[#182438] hover:bg-[#F4F6FA]'
+                  ? 'bg-[#1FE04A] border-[#1FE04A] text-[#053B14] shadow-[0_0_12px_rgba(31,224,74,0.45)]'
+                  : 'bg-[#053B14]/65 border-[#1FE04A]/35 text-white hover:border-[#1FE04A] hover:text-[#2BFF5A]'
               }`}
             >
-              <Bookmark className={`w-3.5 h-3.5 ${savedOnly ? 'fill-current' : 'text-[#0D9488]'}`} />
+              <Bookmark className={`w-3.5 h-3.5 ${savedOnly ? 'fill-current' : 'text-[#2BFF5A]'}`} />
               <span className="hidden sm:inline">Saved</span>
               <span
                 className={`inline-flex items-center justify-center min-w-[1.2rem] h-4.5 px-1.5 rounded-full text-[11px] font-bold ${
-                  savedOnly ? 'bg-white/20 text-white' : 'bg-[#FEF3C7] text-[#92400E]'
+                  savedOnly ? 'bg-[#053B14] text-[#2BFF5A]' : 'bg-[#1FE04A] text-[#053B14]'
                 }`}
               >
                 {savedCount}
@@ -245,7 +245,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={onOpenContact}
-              className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg btn-navy text-xs font-semibold cursor-pointer"
+              className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg btn-navy border border-[#1FE04A]/45 text-xs font-semibold cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Suggest Game</span>
@@ -256,7 +256,7 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
-              className="md:hidden p-2 rounded-lg border border-[#DCE4EE] bg-white text-[#182438] hover:bg-[#F4F6FA] transition-colors cursor-pointer"
+              className="md:hidden p-2 rounded-lg border border-[#1FE04A]/40 bg-[#053B14]/70 text-white hover:text-[#2BFF5A] hover:border-[#1FE04A] transition-colors cursor-pointer"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -266,18 +266,18 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Menu Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-[#DCE4EE] bg-[#F4F6FA] shadow-lg animate-modal-in">
+        <div className="md:hidden border-t border-[#1FE04A]/30 bg-[#F2F7F3] shadow-lg animate-modal-in">
           <div className="px-4 py-4 space-y-4 max-h-[calc(100vh-4rem)] overflow-y-auto">
             <button
               type="button"
               onClick={() => handleMobileAction(onOpenSearch)}
-              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE4EE] text-sm text-[#475569]"
+              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white border border-[#BFE3C8] text-sm text-[#4C6B58]"
             >
               <span className="flex items-center gap-2">
-                <Search className="w-4 h-4 text-[#173B6C]" />
+                <Search className="w-4 h-4 text-[#0B6B2A]" />
                 <span>Search catalog...</span>
               </span>
-              <ChevronRight className="w-4 h-4 text-[#94A3B8]" />
+              <ChevronRight className="w-4 h-4 text-[#4C6B58]" />
             </button>
 
             <div className="grid grid-cols-2 gap-2">
@@ -291,14 +291,14 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={() => handleMobileAction(onOpenAbout)}
-                className="py-2.5 px-3 rounded-xl bg-white border border-[#DCE4EE] text-sm font-semibold text-[#182438] text-center"
+                className="py-2.5 px-3 rounded-xl bg-white border border-[#BFE3C8] text-sm font-semibold text-[#0F2A18] text-center"
               >
                 About Us
               </button>
             </div>
 
             <div className="space-y-2">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#64748B] px-1">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#4C6B58] px-1">
                 Categories
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -318,7 +318,7 @@ export const Header: React.FC<HeaderProps> = ({
                       className={`flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold text-left border transition-colors ${
                         active
                           ? theme.activeClass
-                          : `${theme.surfaceBg} ${theme.surfaceBorder} text-[#182438]`
+                          : `${theme.surfaceBg} ${theme.surfaceBorder} text-[#0F2A18]`
                       }`}
                     >
                       <span
@@ -338,7 +338,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={() => handleMobileAction(onOpenContact)}
-              className="w-full py-2.5 rounded-xl bg-white border border-[#DCE4EE] text-sm font-semibold text-[#173B6C] flex items-center justify-center gap-1.5"
+              className="w-full py-2.5 rounded-xl bg-white border border-[#BFE3C8] text-sm font-semibold text-[#0B6B2A] flex items-center justify-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
               <span>Suggest a Game</span>

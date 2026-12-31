@@ -26,13 +26,13 @@ export const GameCard: React.FC<GameCardProps> = ({
       <article
         data-testid="game-card"
         onClick={() => onSelect(game)}
-        className="pro-card group flex flex-row items-center gap-3.5 sm:gap-4 p-4 rounded-xl bg-white border border-[#DCE4EE] hover:border-[#0D9488]/60 cursor-pointer"
+        className="pro-card group flex flex-row items-center gap-3.5 sm:gap-4 p-4 rounded-xl bg-white border border-[#BFE3C8] hover:border-[#1FE04A] cursor-pointer"
       >
         <GameImage src={game.icon} alt={game.title} category={game.category} size="md" />
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center flex-wrap gap-2 mb-0.5">
-            <h3 className="text-sm sm:text-base font-bold text-[#182438] group-hover:text-[#173B6C] transition-colors truncate">
+            <h3 className="text-sm sm:text-base font-bold text-[#0F2A18] group-hover:text-[#0B6B2A] transition-colors truncate">
               {game.title}
             </h3>
             <span
@@ -41,26 +41,26 @@ export const GameCard: React.FC<GameCardProps> = ({
               {game.category}
             </span>
             {game.isEditorsChoice && (
-              <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[11px] font-semibold">
-                <Award className="w-3 h-3 text-[#D97706]" />
+              <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#1FE04A] text-[#053B14] text-[11px] font-bold">
+                <Award className="w-3 h-3 text-[#053B14]" />
                 Pick
               </span>
             )}
           </div>
 
-          <p className="text-xs sm:text-sm text-[#475569] line-clamp-1 mb-1">
+          <p className="text-xs sm:text-sm text-[#4C6B58] line-clamp-1 mb-1">
             {game.shortDescription}
           </p>
 
-          <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-xs text-[#64748B]">
-            <span className="font-medium text-[#475569]">{game.developer}</span>
-            <span className="text-[#CBD5E1]">·</span>
-            <span className="inline-flex items-center gap-1 font-bold text-[#182438]">
-              <Star className="w-3.5 h-3.5 fill-[#F59E0B] text-[#F59E0B]" />
+          <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-xs text-[#4C6B58]">
+            <span className="font-medium text-[#0F2A18]">{game.developer}</span>
+            <span className="text-[#BFE3C8]">·</span>
+            <span className="inline-flex items-center gap-1 font-bold text-[#053B14]">
+              <Star className="w-3.5 h-3.5 fill-[#0B6B2A] text-[#0B6B2A]" />
               {game.rating.toFixed(1)}
             </span>
             <span className="inline-flex items-center gap-1">
-              <HardDrive className="w-3.5 h-3.5 text-[#0D9488]" />
+              <HardDrive className="w-3.5 h-3.5 text-[#0B6B2A]" />
               {game.fileSize}
             </span>
             <span className="hidden sm:inline">{game.version}</span>
@@ -77,8 +77,8 @@ export const GameCard: React.FC<GameCardProps> = ({
             aria-label={isSaved ? `Remove ${game.title} from saved` : `Save ${game.title}`}
             className={`p-2 rounded-lg border transition-colors cursor-pointer ${
               isSaved
-                ? 'bg-[#FEF3C7] border-[#F5DFB0] text-[#B45309]'
-                : 'bg-[#F4F6FA] border-[#DCE4EE] text-[#64748B] hover:text-[#173B6C] hover:border-[#173B6C]/40'
+                ? 'bg-[#1FE04A] border-[#16B83C] text-[#053B14]'
+                : 'bg-[#F2F7F3] border-[#BFE3C8] text-[#4C6B58] hover:text-[#053B14] hover:border-[#1FE04A]'
             }`}
           >
             <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
@@ -104,33 +104,33 @@ export const GameCard: React.FC<GameCardProps> = ({
     <article
       data-testid="game-card"
       onClick={() => onSelect(game)}
-      className="pro-card group flex flex-col p-5 rounded-2xl bg-white border border-[#DCE4EE] hover:border-[#0D9488]/60 cursor-pointer h-full"
+      className="pro-card group flex flex-col p-5 rounded-2xl bg-white border border-[#BFE3C8] hover:border-[#1FE04A] cursor-pointer h-full"
     >
       {/* Top Row: Real Logo + Rating Pill */}
       <div className="flex items-start justify-between gap-3 mb-4">
         <div className="flex items-center gap-3 min-w-0">
           <GameImage src={game.icon} alt={game.title} category={game.category} size="md" />
           <div className="min-w-0">
-            <h3 className="text-[15px] sm:text-base font-bold text-[#182438] group-hover:text-[#173B6C] transition-colors truncate leading-snug">
+            <h3 className="text-[15px] sm:text-base font-bold text-[#0F2A18] group-hover:text-[#0B6B2A] transition-colors truncate leading-snug">
               {game.title}
             </h3>
-            <p className="text-xs font-medium text-[#64748B] truncate mt-0.5">{game.developer}</p>
+            <p className="text-xs font-medium text-[#4C6B58] truncate mt-0.5">{game.developer}</p>
           </div>
         </div>
 
-        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#FEF6E6] border border-[#F5DFB0] text-xs font-bold text-[#92400E] flex-shrink-0">
-          <Star className="w-3.5 h-3.5 fill-[#F59E0B] text-[#F59E0B]" />
+        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#1FE04A] border border-[#16B83C] text-xs font-bold text-[#053B14] flex-shrink-0">
+          <Star className="w-3.5 h-3.5 fill-[#053B14] text-[#053B14]" />
           {game.rating.toFixed(1)}
         </span>
       </div>
 
       {/* Description */}
-      <p className="text-sm text-[#475569] leading-relaxed line-clamp-2 mb-4 flex-1">
+      <p className="text-sm text-[#4C6B58] leading-relaxed line-clamp-2 mb-4 flex-1">
         {game.shortDescription}
       </p>
 
       {/* Meta Row */}
-      <div className="flex items-center flex-wrap gap-2 pb-4 border-b border-[#E8EEF5] text-xs text-[#475569]">
+      <div className="flex items-center flex-wrap gap-2 pb-4 border-b border-[#DCEEE0] text-xs text-[#4C6B58]">
         <span
           className={`inline-flex items-center px-2.5 py-0.5 rounded-md border font-semibold ${theme.badgeClass}`}
         >
@@ -138,29 +138,29 @@ export const GameCard: React.FC<GameCardProps> = ({
         </span>
 
         {game.isEditorsChoice && (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] font-semibold">
-            <Award className="w-3 h-3 text-[#D97706]" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#1FE04A] text-[#053B14] font-bold">
+            <Award className="w-3 h-3 text-[#053B14]" />
             Pick
           </span>
         )}
 
         {game.isNew && (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#E6F6F4] text-[#0F766E] font-semibold">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#E3F5E8] border border-[#9AD3A8] text-[#053B14] font-bold">
             New
           </span>
         )}
 
-        <span className="ml-auto text-[#64748B] font-medium">{game.players}</span>
+        <span className="ml-auto text-[#4C6B58] font-medium">{game.players}</span>
       </div>
 
       {/* Footer: Specs & Actions */}
       <div className="pt-3.5 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-medium text-[#64748B]">
+        <div className="flex items-center gap-2 text-xs font-medium text-[#4C6B58]">
           <span className="inline-flex items-center gap-1">
-            <HardDrive className="w-3.5 h-3.5 text-[#173B6C]" />
+            <HardDrive className="w-3.5 h-3.5 text-[#0B6B2A]" />
             {game.fileSize}
           </span>
-          <span className="text-[#CBD5E1]">·</span>
+          <span className="text-[#BFE3C8]">·</span>
           <span>{game.version}</span>
         </div>
 
@@ -174,8 +174,8 @@ export const GameCard: React.FC<GameCardProps> = ({
             aria-label={isSaved ? `Remove ${game.title} from saved` : `Save ${game.title}`}
             className={`p-2 rounded-lg border transition-colors cursor-pointer ${
               isSaved
-                ? 'bg-[#FEF3C7] border-[#F5DFB0] text-[#B45309]'
-                : 'bg-[#F4F6FA] border-[#DCE4EE] text-[#64748B] hover:text-[#173B6C] hover:border-[#173B6C]/40'
+                ? 'bg-[#1FE04A] border-[#16B83C] text-[#053B14]'
+                : 'bg-[#F2F7F3] border-[#BFE3C8] text-[#4C6B58] hover:text-[#053B14] hover:border-[#1FE04A]'
             }`}
           >
             <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}`} />
@@ -187,7 +187,7 @@ export const GameCard: React.FC<GameCardProps> = ({
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
             aria-label={`Download ${game.title}`}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#173B6C] hover:bg-[#0D9488] text-white text-xs font-semibold transition-colors"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg btn-navy text-xs font-semibold"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download</span>

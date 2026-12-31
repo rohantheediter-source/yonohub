@@ -25,12 +25,12 @@ export const GameList: React.FC<GameListProps> = ({
   return (
     <section id="games-section" className="w-full space-y-5 scroll-mt-20">
       {/* Header Row */}
-      <div className="flex items-center justify-between gap-4 pb-3 border-b border-[#DCE4EE]">
+      <div className="flex items-center justify-between gap-4 pb-3 border-b border-[#BFE3C8]">
         <div className="flex items-center gap-2.5 flex-wrap min-w-0">
-          <h2 className="text-lg sm:text-xl font-extrabold text-[#182438] tracking-tight truncate">
+          <h2 className="text-lg sm:text-xl font-extrabold text-[#0F2A18] tracking-tight truncate">
             {currentCategoryTitle}
           </h2>
-          <span className="px-2.5 py-0.5 rounded-full bg-[#EBF1F8] border border-[#CFDCEB] text-[#173B6C] text-xs font-bold flex-shrink-0">
+          <span className="px-2.5 py-0.5 rounded-full bg-[#1FE04A] border border-[#16B83C] text-[#053B14] text-xs font-bold flex-shrink-0">
             {games.length} {games.length === 1 ? 'title' : 'titles'}
           </span>
         </div>
@@ -39,7 +39,7 @@ export const GameList: React.FC<GameListProps> = ({
         <div
           role="group"
           aria-label="Layout view"
-          className="inline-flex items-center gap-0.5 bg-white border border-[#DCE4EE] p-1 rounded-lg flex-shrink-0 shadow-xs"
+          className="inline-flex items-center gap-0.5 bg-white border border-[#BFE3C8] p-1 rounded-lg flex-shrink-0 shadow-xs"
         >
           <button
             type="button"
@@ -48,8 +48,8 @@ export const GameList: React.FC<GameListProps> = ({
             aria-pressed={layout === 'grid'}
             className={`p-1.5 rounded-md transition-colors cursor-pointer ${
               layout === 'grid'
-                ? 'bg-[#173B6C] text-white'
-                : 'text-[#64748B] hover:text-[#182438] hover:bg-[#F4F6FA]'
+                ? 'bg-[#0B6B2A] text-white'
+                : 'text-[#4C6B58] hover:text-[#053B14] hover:bg-[#F2F7F3]'
             }`}
           >
             <LayoutGrid className="w-4 h-4" />
@@ -61,8 +61,8 @@ export const GameList: React.FC<GameListProps> = ({
             aria-pressed={layout === 'list'}
             className={`p-1.5 rounded-md transition-colors cursor-pointer ${
               layout === 'list'
-                ? 'bg-[#173B6C] text-white'
-                : 'text-[#64748B] hover:text-[#182438] hover:bg-[#F4F6FA]'
+                ? 'bg-[#0B6B2A] text-white'
+                : 'text-[#4C6B58] hover:text-[#053B14] hover:bg-[#F2F7F3]'
             }`}
           >
             <Rows3 className="w-4 h-4" />
@@ -72,14 +72,14 @@ export const GameList: React.FC<GameListProps> = ({
 
       {/* Empty State */}
       {games.length === 0 ? (
-        <div className="w-full py-14 px-6 text-center rounded-2xl bg-white border border-[#DCE4EE] shadow-[var(--shadow-card)] flex flex-col items-center justify-center">
-          <div className="w-12 h-12 rounded-xl bg-[#EBF1F8] text-[#173B6C] flex items-center justify-center mb-4">
+        <div className="w-full py-14 px-6 text-center rounded-2xl bg-white border border-[#BFE3C8] shadow-[var(--shadow-card)] flex flex-col items-center justify-center">
+          <div className="w-12 h-12 rounded-xl bg-[#E6F7EB] text-[#0B6B2A] flex items-center justify-center mb-4">
             <SearchX className="w-6 h-6" />
           </div>
-          <h3 className="text-base sm:text-lg font-bold text-[#182438] mb-1.5">
+          <h3 className="text-base sm:text-lg font-bold text-[#0F2A18] mb-1.5">
             No matching games found
           </h3>
-          <p className="text-sm text-[#64748B] max-w-md mx-auto mb-5">
+          <p className="text-sm text-[#4C6B58] max-w-md mx-auto mb-5">
             Try a different keyword, choose another category above, or clear your active filters.
           </p>
           <button

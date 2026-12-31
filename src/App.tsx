@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Award, ArrowRight, Star } from 'lucide-react';
 import { Header } from './components/Header';
-import { Hero } from './components/Hero';
 import { CategoryFilters } from './components/CategoryFilters';
 import { GameList } from './components/GameList';
 import { GameImage } from './components/GameImage';
@@ -246,7 +245,7 @@ export function App() {
     : filters.category;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F6FA] text-[#182438] selection:bg-[#0D9488]/20 selection:text-[#173B6C]">
+    <div className="min-h-screen flex flex-col text-[#0F2A18] selection:bg-[#1FE04A]/35 selection:text-[#053B14]">
       <Header
         currentCategory={filters.category}
         savedCount={savedIds.size}
@@ -261,27 +260,33 @@ export function App() {
       />
 
       <main className="flex-1 w-full">
-        <Hero
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          onClearSearch={() => setSearchQuery('')}
-          games={GAMES_DATA}
-          onSelectGame={openGameDetails}
-          onScrollToGames={scrollToGames}
-          totalGamesCount={GAMES_DATA.length}
-          searchInputRef={searchInputRef}
-        />
+        {/* Hero Banner + Filter Bar + Catalog */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-9 sm:pt-6 sm:pb-11 space-y-6">
+          <section
+            aria-label="Hero banner"
+            className="w-full h-[180px] sm:h-[260px] lg:h-[360px] rounded-2xl overflow-hidden border border-[#BFE3C8] shadow-[0_12px_30px_-10px_rgba(11,107,42,0.22),0_0_16px_rgba(31,224,74,0.18)] bg-white"
+          >
+            <img
+              src="/hero-banner.jpg"
+              alt="Yono App Hub — Explore, Play, Grow"
+              className="w-full h-full object-cover block"
+              loading="eager"
+              fetchPriority="high"
+            />
+          </section>
 
-        {/* Categories + Catalog on #F4F6FA */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-11 space-y-9">
           <CategoryFilters
             filters={filters}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            onClearSearch={() => setSearchQuery('')}
             onSelectCategory={handleSelectCategory}
             onUpdateFilters={handleUpdateFilters}
             onResetFilters={handleResetFilters}
             categoryCounts={categoryCounts}
             savedCount={savedIds.size}
             hasActiveFilters={hasActiveFilters}
+            searchInputRef={searchInputRef}
           />
 
           <GameList
@@ -294,17 +299,17 @@ export function App() {
           />
         </div>
 
-        {/* Alternating Soft-Navy Band: Editors' Highlights */}
+        {/* Alternating Soft-Green Band: Editors' Highlights */}
         {!hasActiveFilters && editorsHighlights.length > 0 && (
-          <section className="w-full bg-[#EAF0F7]/75 border-t border-[#DCE4EE] py-10 sm:py-12">
+          <section className="w-full bg-[#F2F7F3]/85 border-t border-[#BFE3C8] py-10 sm:py-12">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
               <div className="flex items-end justify-between gap-4">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#B45309] mb-1">
-                    <Award className="w-3.5 h-3.5 text-[#F59E0B]" />
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1FE04A] text-[11px] font-bold uppercase tracking-wider text-[#053B14] mb-1.5">
+                    <Award className="w-3.5 h-3.5 text-[#053B14]" />
                     <span>Editors&apos; Highlights</span>
                   </div>
-                  <h2 className="text-lg sm:text-xl font-extrabold text-[#182438] tracking-tight">
+                  <h2 className="text-lg sm:text-xl font-extrabold text-[#0F2A18] tracking-tight">
                     Standout picks worth saving
                   </h2>
                 </div>
@@ -314,7 +319,7 @@ export function App() {
                     handleUpdateFilters({ editorsChoiceOnly: true });
                     scrollToGames();
                   }}
-                  className="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-[#173B6C] hover:text-[#0D9488] transition-colors cursor-pointer"
+                  className="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-[#0B6B2A] hover:text-[#14A83A] transition-colors cursor-pointer"
                 >
                   <span>View all picks</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -327,24 +332,24 @@ export function App() {
                     key={game.id}
                     type="button"
                     onClick={() => openGameDetails(game)}
-                    className="pro-card group text-left rounded-2xl bg-white border border-[#DCE4EE] hover:border-[#173B6C]/40 p-5 flex flex-col gap-3 cursor-pointer"
+                    className="pro-card group text-left rounded-2xl bg-white border border-[#BFE3C8] hover:border-[#1FE04A] p-5 flex flex-col gap-3 cursor-pointer"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <GameImage src={game.icon} alt={game.title} category={game.category} size="md" />
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FEF6E6] border border-[#F5DFB0] text-xs font-bold text-[#92400E]">
-                        <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]" />
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#1FE04A] border border-[#16B83C] text-xs font-bold text-[#053B14]">
+                        <Star className="w-3 h-3 fill-[#053B14] text-[#053B14]" />
                         {game.rating.toFixed(1)}
                       </span>
                     </div>
                     <div>
-                      <h3 className="text-sm sm:text-base font-bold text-[#182438] group-hover:text-[#173B6C] transition-colors">
+                      <h3 className="text-sm sm:text-base font-bold text-[#0F2A18] group-hover:text-[#0B6B2A] transition-colors">
                         {game.title}
                       </h3>
-                      <p className="text-xs text-[#475569] line-clamp-2 mt-1 leading-relaxed">
+                      <p className="text-xs text-[#4C6B58] line-clamp-2 mt-1 leading-relaxed">
                         {game.shortDescription}
                       </p>
                     </div>
-                    <div className="pt-1 mt-auto inline-flex items-center gap-1 text-xs font-bold text-[#0D9488] group-hover:translate-x-0.5 transition-transform">
+                    <div className="pt-1 mt-auto inline-flex items-center gap-1 text-xs font-bold text-[#0B6B2A] group-hover:translate-x-0.5 transition-transform">
                       <span>Inspect profile</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </div>

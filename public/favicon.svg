@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
   <defs>
-    <linearGradient id="yh-navy-teal" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#173B6C"/>
-      <stop offset="100%" stop-color="#0D9488"/>
+    <linearGradient id="yh-emerald" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#053B14"/>
+      <stop offset="100%" stop-color="#0B6B2A"/>
     </linearGradient>
   </defs>
-  <rect width="32" height="32" rx="8" fill="url(#yh-navy-teal)"/>
+  <rect width="32" height="32" rx="8" fill="url(#yh-emerald)" stroke="#1FE04A" stroke-width="1.5"/>
   <rect x="6.5" y="10.5" width="19" height="11" rx="5.5" stroke="#FFFFFF" stroke-width="2"/>
   <path d="M12.2 14V18M10.2 16H14.2" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
-  <circle cx="19.6" cy="14.75" r="1.2" fill="#F59E0B"/>
+  <circle cx="19.6" cy="14.75" r="1.2" fill="#2BFF5A"/>
   <circle cx="21.6" cy="17.25" r="1.2" fill="#FFFFFF"/>
 </svg>
